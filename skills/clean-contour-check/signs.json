@@ -645,20 +645,25 @@
         "DriverManager\\.getConnection\\(",
         "prepareStatement\\(",
         "jdbcTemplate\\.query\\(",
-        "Transport\\.send\\("
+        "Transport\\.send\\(",
+        "jdbcTemplate\\.update\\("
       ],
       "go": [
         "sql\\.Open\\(",
         "db\\.Exec\\(",
         "db\\.QueryRow\\(",
         "http\\.Post\\(",
-        "smtp\\.SendMail\\("
+        "smtp\\.SendMail\\(",
+        "db\\.Query\\(",
+        "http\\.Get\\("
       ],
       "cs": [
         "\\bnew\\s+SqlCommand\\(",
         "\\bnew\\s+HttpClient\\(",
         "\\bnew\\s+SmtpClient\\(",
-        "ExecuteSqlRaw\\("
+        "ExecuteSqlRaw\\(",
+        "ExecuteSqlInterpolated\\(",
+        "\\bnew\\s+MailMessage\\("
       ]
     },
     "C19": {
@@ -681,7 +686,8 @@
       ],
       "go": [
         "cobra\\.Command",
-        "net/http"
+        "net/http",
+        "http\\.Error\\("
       ],
       "cs": [
         "using\\s+Microsoft\\.AspNetCore\\.",
@@ -696,8 +702,8 @@
         "json\\.loads\\(",
         "request\\.json\\(\\)",
         "parse_qs",
-        "(?i)\\b(?:settings|config|cfg|payload|body|raw)\\[\"[a-zA-Z0-9_-]+\"\\]",
-        "(?i)\\b(?:settings|config|cfg|payload|body|raw)\\.get\\(\""
+        "(?i)\\b(?:settings|config|cfg|payload|body|raw|reply|response)\\[\"[a-zA-Z0-9_-]+\"\\]",
+        "(?i)\\b(?:settings|config|cfg|payload|body|raw|reply|response)\\.get\\(\""
       ],
       "ts": [
         "JSON\\.parse\\(",
@@ -705,7 +711,8 @@
         "config\\[\""
       ],
       "kt": [
-        "JsonObject\\[\""
+        "JsonObject\\[\"",
+        "(?i)\\b(?:settings|config|cfg|payload)\\[\""
       ],
       "go": [
         "viper\\.Get\\(\"",
@@ -716,7 +723,38 @@
         "JsonDocument\\.Parse\\(",
         "JsonNode\\.Parse\\(",
         "IConfiguration\\[",
-        "GetProperty\\(\""
+        "GetProperty\\(\"",
+        "GetSection\\(\""
+      ]
+    },
+    "C21": {
+      "py": [
+        "\\b(?:audio_path|audio_url|file_path|result_url|output_path|download_url|completed_at|generated_at|finished_at)\\b",
+        "\\.get\\([\"\\'](?:audio_path|audio_url|file_path|result_url|output_path|download_url|result|output|error|duration)[\"\\']\\)",
+        "\\b(?:resolve|compute|classify|derive)_\\w*(?:state|status)\\s*\\(",
+        {
+          "manual": "a test that passes state together with an artifact field and expects the state implied by the artifact"
+        }
+      ],
+      "ts": [
+        "\\b(?:audioPath|audioUrl|filePath|resultUrl|outputPath|downloadUrl|completedAt|generatedAt|finishedAt)\\b",
+        "\\?\\?\\s*[\"\\'](?:ready|done|complete|completed|success|succeeded|failed)[\"\\']",
+        "\\b(?:resolve|compute|classify|derive)[A-Za-z]*(?:State|Status)\\s*\\(",
+        {
+          "manual": "a test that passes status together with an artifact field and expects the state implied by the artifact"
+        }
+      ],
+      "kt": [
+        "\\b(?:audioPath|audioUrl|filePath|resultUrl|outputPath|downloadUrl|completedAt|generatedAt|finishedAt)\\b",
+        "fun\\s+(?:resolve|compute|classify|derive)\\w*(?:State|Status)\\s*\\("
+      ],
+      "go": [
+        "\\b(?:AudioPath|AudioURL|FilePath|ResultURL|OutputPath|DownloadURL|CompletedAt|GeneratedAt|FinishedAt)\\b",
+        "func\\s+(?:Resolve|Compute|Classify|Derive)\\w*(?:State|Status)\\w*\\s*\\("
+      ],
+      "cs": [
+        "\\b(?:AudioPath|AudioUrl|AudioURL|FilePath|ResultUrl|ResultURL|OutputPath|DownloadUrl|DownloadURL|CompletedAt|GeneratedAt|FinishedAt)\\b",
+        "\\b(?:Resolve|Compute|Classify|Derive)\\w*(?:State|Status)\\s*\\("
       ]
     }
   }

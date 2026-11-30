@@ -934,9 +934,18 @@ calls `connect(`, `execute(`, `executemany(`, `executescript(`, `urlopen(`,
 `SMTP(`, `sendmail(`, `IMAP4(`; SQL inside strings — `SELECT`, `INSERT INTO`,
 `UPDATE`, `DELETE FROM`, `CREATE TABLE`, `PRAGMA`, `WITH` — including multiline
 strings, aliases and SQL handed to a driver.
-**Kotlin and Go:** `DriverManager.getConnection(`, `connection.prepareStatement(`,
-`jdbcTemplate.query(`, `Transport.send(`, `sql.Open(`, `db.Exec(`, `db.QueryRow(`,
-`http.Post(`, `smtp.SendMail(`.
+**Kotlin:** `DriverManager.getConnection(`, `connection.prepareStatement(`,
+`jdbcTemplate.query(`, `jakarta.mail`/`javax.mail` `Transport.send(`, a bare
+`HttpClient`/`OkHttpClient` call inside a service or a controller method.
+**Go:** `sql.Open(`, `db.Exec(`, `db.Query(`, `db.QueryRow(`, `http.Get(`,
+`http.Post(`, `smtp.SendMail(` inside a function that also picks a state or
+serves a request.
+**C#:** `new SqlCommand(`, Dapper `connection.Execute(` / `connection.Query(`,
+EF Core `ExecuteSqlRaw(` / `ExecuteSqlInterpolated(`, `new HttpClient(`,
+`httpClient.GetAsync(` / `.PostAsync(`, `new SmtpClient(`, MailKit `ImapClient`,
+SQL in strings handed to a driver — inside a controller action, a minimal API
+endpoint or a service method that also decides a state, enforces a rule in a
+`WHERE` or computes a value shown to the user.
 
 **Questions:**
 1. Does this function itself call a database, mail or HTTP driver? A call of the
@@ -981,9 +990,17 @@ the project's own page, router and command-line modules (`*_page`, `*_routes`,
 `*_api`, `*_cli`, and web/UI entry modules such as `site` or `stand`), absolute
 and relative, at the top, inside a function, under `TYPE_CHECKING`;
 `importlib.import_module("…")` and `__import__("…")` with a literal name.
-**Kotlin and Go:** `org.springframework.web`, `io.ktor.server`, a
-`*Controller` / `*Handler` package, `net/http` handler types, `cobra.Command` in
-a service package, a DTO from the controller package.
+**Kotlin:** `import org.springframework.web` or `io.ktor.server` in a service or
+repository package, a `*Controller` / `*Handler` type or a DTO of the web
+package imported into the domain, `ResponseStatusException` thrown from a rule.
+**Go:** `net/http` handler types (`http.ResponseWriter`, `http.Error`,
+`http.Status…`) in a service package, `cobra.Command` outside the cmd tree, a
+type of the handlers or server package imported into the domain.
+**C#:** `using Microsoft.AspNetCore.` in a service, repository or domain file —
+`IActionResult`, `ActionResult<T>`, `ProblemDetails`, `HttpContext`,
+`BadHttpRequestException` outside controllers and minimal APIs; a domain type
+that references a DTO declared under a `Controllers` / `Pages` namespace;
+Blazor: `NavigationManager` or a component type used from a service class.
 
 **Questions:**
 1. Does the importing module do the work of the application — a rule, a state, a
@@ -1028,9 +1045,18 @@ def refusal_text(outcome: SendOutcome | None) -> str:
 `json.loads(`, a request body or form (`request.json()`, `request.form`,
 `parse_qs`), a mail message, a database column that holds JSON, a reply of
 another system.
-**Kotlin and Go:** `JsonObject["…"]`, `map["…"]`, `viper.Get("…")`, a whole
-config section decoded into `map[string]any` and read by keys, `json.Unmarshal`
-into `map[string]interface{}`.
+**Kotlin:** `JsonObject["…"]` reads outside the one decoder, a config
+`Map`/`Properties` walked by literal keys, Jackson `ObjectNode.get("…")` in
+logic.
+**Go:** `viper.Get("…")` outside the one config load, `json.Unmarshal` into
+`map[string]interface{}` whose keys are then read by literals, an external
+payload in a `map[string]any` walked by `m["…"]` in logic.
+**C#:** `IConfiguration` indexed by a literal (`configuration["…"]`,
+`GetSection("…")` chained reads) outside the single options binding;
+`JsonDocument`/`JsonNode`/`JObject` of an external payload read by
+`GetProperty("…")` or `["…"]` in logic rather than in the one decoder;
+`JsonSerializer.Deserialize` into a `Dictionary<string, …>` whose keys logic
+then reads.
 
 **Questions:**
 1. Did the value come from outside the code — a config file, a network or
@@ -1048,8 +1074,8 @@ literal is a key of the dict this fragment writes (a dict literal or an
 assignment target), not a read of a mapping that came from outside: reading the
 config or the payload that feeds the payload is still dirty; a mapping built and
 read in the same fragment; columns of a database row read by the storage adapter
-next to the SQL that produced them; one scalar environment variable read into a
-typed parameter; tests.
+next to the SQL that produced them; scalar environment variables read into
+typed parameters, even several of them; tests.
 
 **Dirty:**
 ```python
@@ -1075,4 +1101,70 @@ class Settings:
 def load_settings(raw: dict) -> Settings:      # the one decoder of the config file
     return Settings(documents={name: Document(name=body["name"], title=body["print"]["title"])
                                for name, body in raw["documents"].items()})
+```
+
+## C21. State derived from another field of the same entity
+
+**Search:** functions that return or write a lifecycle state — names like
+`*_state`, `*_status`, `resolve_*`, `compute_*`, `classify_*`, `derive_*` — and
+branches in which a state literal is chosen from a non-state field of the same
+object. The non-state field is usually an artifact or an outcome: `audio_path`,
+`audio_url`, `file_path`, `result_url`, `output_path`, `download_url`,
+`completed_at`, `generated_at`, `finished_at`, `result`, `output`, `error`,
+`duration`. Signs: `if …path…: return "ready"`, `or payload.get("audio_path")`,
+`?? "ready"`, `payload.AudioPath is not null ? "ready"`. Look at tests that
+pass a stored `state` together with such a field and expect the state implied
+by the artifact.
+**Kotlin:** `payload.audioPath != null`, `completedAt != null`,
+`resultUrl.isNotBlank()`, `?: GenerationState.READY` or a `when` branch that
+returns a lifecycle state from one of these fields.
+**Go:** `if p.AudioPath != "" { return "ready" }`, `p.CompletedAt != nil`,
+`len(p.Output) > 0`, `p.Error != ""` in a function returning a state or status.
+**C#:** `payload.AudioPath is not null`, `payload.CompletedAt.HasValue`,
+`!string.IsNullOrEmpty(payload.ResultUrl)`, a ternary or `switch` arm that
+returns `Ready`/`Completed`/`Failed` from one of these fields.
+
+**Questions:**
+1. Does the fragment return or write a lifecycle state of an entity, or assert
+   the exact state returned by such a function?
+2. Is the choice of that state influenced by another field of the same entity
+   that is not its lifecycle state: an artifact path or URL, a result, output,
+   error, duration, or a completion timestamp? In a test, an input-output pair
+   in which the stored state says one thing and the artifact makes the result
+   another is "yes".
+3. Is a stored `state`/`status` of the entity visible in the fragment, while
+   the other field ignores it or has higher priority?
+
+**Dirty if:** 1 = yes and 2 = yes and 3 = yes.
+
+**Does not count:** a separate artifact-availability field (`playable_audio_path`,
+`download_url`) returned next to the lifecycle state; a migration or backfill
+that fills the stored state once; a report or metric that does not return the
+entity's lifecycle state; a writer that stores the new state and the artifact
+as data of the same transition. Tests that only mirror a pass-through of the
+stored state are not separate places; a test whose input-output pair requires
+an artifact to outrank the stored state is a dirty expectation and a signal to
+find the production derivation.
+
+**Dirty:**
+```python
+def engine_payload_state(payload):
+    state = payload["state"]
+    if state in {"failed", "resource_limit_exceeded"}:
+        return "failed"
+    if state == "ready" or payload.get("audio_path"):
+        return "ready"
+    return "generating"
+```
+**Clean:**
+```python
+def engine_payload_state(payload):
+    return payload["state"]
+
+
+def payload_view(row):
+    return {
+        "state": row.state,
+        "playable_audio_url": row.audio_url,
+    }
 ```
