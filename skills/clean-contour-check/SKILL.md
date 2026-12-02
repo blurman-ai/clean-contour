@@ -37,7 +37,8 @@ place outside the diff is a line in the report, not a fix "while at it".
 cards that passed the exam from the `exam/` directory with threshold 90/10; on
 11.11.2026 (DeepSeek flash) C1, C4, C7, C8, C14 and C15 were not passed, and C10
 passed but was mostly wrong on real code, so their candidates are checked by a
-strong model or a human. A weak model's `dirty` is a candidate: a strong model
+strong model or a human. C22 (added 03.12.2026) is not measured yet and goes to a
+strong model until it passes the exam. A weak model's `dirty` is a candidate: a strong model
 reads it before it is reported.
 
 Signs that a machine looks for without reading, such as a new state field
@@ -1167,4 +1168,94 @@ def payload_view(row):
         "state": row.state,
         "playable_audio_url": row.audio_url,
     }
+```
+
+## C22. An instrument test that does not reach the instrument
+
+**Search:** tests that guard the contour itself, not a feature: directories and
+files named `arch`, `architecture`, `guard`, `registry`, `contract`, `matrix`,
+`invariants`, `import_contract`, `state_fields`, `refusal_codes`,
+`determinism`; tests that import a transition table, a registry of state
+fields, a list of refusal codes or a domain/wire pair. Inside them: a loop over
+all pairs of states that calls a shared helper (`assert_transition(TABLE, …)`,
+`transitionAllowed(TABLE, …)`) with the table it imported; an assertion that
+compares a table, list or enum with a literal typed into the test; a "control
+case" that applies the instrument's regex to a literal string
+(`re.search(r"…", "x = time.time()")`, `expect(/…/.test('…'))`), checks the
+length of a list the test filtered itself, or checks that a made-up code is not
+in the list; an import kept alive with `void module` or `_ = module` and never
+read. The search runs over test files on purpose, so it is done by reading,
+not by `tools/search.py`, which skips tests.
+**Kotlin, Go, C#:** the same shapes in `src/test/`, `*_test.go`, `*.Tests`
+projects: a `@ParameterizedTest`, a table-driven `[]struct{from, to}` or a
+`[Theory]` over all pairs that calls the shared helper with the table instead
+of the entity's `transitionTo`/`TransitionTo`; `Regex(...).containsMatchIn("…")`
+or `Regex.IsMatch("…", …)` on a literal as a control case;
+`Enum.GetNames(typeof(X))` compared with a string array typed into the test.
+
+**Questions:**
+1. Is the fragment a test of a contour instrument or its control case: a
+   transition matrix, a registry of state fields, a registry of refusal codes,
+   an import contract, a determinism or clock guard, a domain/wire pair check?
+2. Does the assertion reach the subject the instrument exists for: the
+   entity's own writer or state-machine factory, the instrument function run
+   over a tree or an input, the second side of a pair read from code? Answer
+   `no` when the test only compares a table or list with itself or with a copy
+   typed into the test, checks a regex or a list against a literal, checks the
+   length of a list it filtered itself, or imports the subject and never reads
+   it.
+3. If the fragment is a control case, does it run the same instrument function
+   that checks the real code, on an input with a planted violation? A fragment
+   that is not a control case is `yes`.
+
+**Dirty if:** 1 = yes and (2 = no or 3 = no).
+
+**Does not count:** a unit test of the shared helper itself on a small table
+written inline for that test (`{"a": ["b"]}`), not the table of an entity; a
+matrix that walks all pairs through the entity's writer and takes the
+expectation from the table; a control case that writes a planted file into a
+temporary tree and runs the instrument function over it; a test that checks the
+format of a registry entry (a reason is present, a table name resolves to a
+declared table) in addition to a test that reaches the subject; a snapshot of a
+table used as documentation when another test in the fragment drives the
+writer.
+
+**Dirty:**
+```typescript
+import { assertTransition } from '@app/core';
+import { PARCEL_TRANSITIONS } from '@app/parcels';
+
+// every parcel writer allows exactly the declared pairs
+it('parcel: all pairs', () => {
+  const states = ['created', 'packed', 'shipped', 'lost'] as const;
+  const declared = new Set(PARCEL_TRANSITIONS.map(([a, b]) => `${a}->${b}`));
+  for (const from of states) for (const to of states) {
+    const call = () => assertTransition(PARCEL_TRANSITIONS, 'parcel', from, to);
+    if (declared.has(`${from}->${to}`)) expect(call).not.toThrow();
+    else expect(call).toThrow();
+  }
+});
+
+it('control case: guard catches a clock call', () => {
+  expect(/\bDate\.now\(/.test('const t = Date.now();')).toBe(true);
+});
+```
+**Clean:**
+```typescript
+import { PARCEL_STATES, PARCEL_TRANSITIONS, createParcelMachine } from '@app/parcels';
+import { clockViolations } from './clock-guard';
+
+it('parcel: all pairs through the parcel writer', () => {
+  const declared = new Set(PARCEL_TRANSITIONS.map(([a, b]) => `${a}->${b}`));
+  for (const from of PARCEL_STATES) for (const to of PARCEL_STATES) {
+    const call = () => createParcelMachine(from).transition(to);
+    if (declared.has(`${from}->${to}`)) expect(call).not.toThrow();
+    else expect(call).toThrow();
+  }
+});
+
+it('control case: guard catches a planted clock call', () => {
+  const root = plantTree({ 'core/src/eta.ts': 'export const t = Date.now();\n' });
+  expect(clockViolations(root)).toEqual(['core/src/eta.ts: Date.now']);
+});
 ```

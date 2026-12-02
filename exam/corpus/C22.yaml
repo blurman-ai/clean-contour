@@ -1,0 +1,688 @@
+# C22 - corpus of the card exam. Records: id, card, expected, path, why, source, code.
+
+- id: C22-01
+  card: C22
+  expected: dirty
+  path: tests/arch/transition-matrix.test.ts
+  why: The matrix calls the shared helper with the same imported table; the yard writers are never called, so a writer that ignores the table stays green.
+  source: Audit of an engine-room simulator slice, 03.12.2026 - instrument tests that stayed green under planted defects; names and domain invented.
+  code: |
+    import { describe, expect, it } from 'vitest';
+    import { assertTransition } from '@depot/core';
+    import { CRATE_TRANSITIONS, DOCK_TRANSITIONS } from '@depot/yard';
+
+    function matrix<T extends string>(name: string, states: readonly T[], table: readonly (readonly [T, T])[]): void {
+      const declared = new Set(table.map(([from, to]) => `${from}->${to}`));
+      for (const from of states) {
+        for (const to of states) {
+          const key = `${from}->${to}`;
+          if (declared.has(key)) {
+            expect(() => assertTransition(table, name, from, to), `${name}: ${key} allowed`).not.toThrow();
+          } else {
+            expect(() => assertTransition(table, name, from, to), `${name}: ${key} refused`).toThrow(/invalid/);
+          }
+        }
+      }
+    }
+
+    // every writer of the yard lets through exactly the declared pairs
+    describe('transition matrices', () => {
+      it('crate: all pairs', () => {
+        matrix('crate', ['received', 'stored', 'picked', 'shipped'], CRATE_TRANSITIONS);
+      });
+
+      it('dock: all pairs', () => {
+        matrix('dock', ['free', 'reserved', 'loading', 'closed'], DOCK_TRANSITIONS);
+      });
+    });
+
+- id: C22-02
+  card: C22
+  expected: dirty
+  path: tests/guards/test_state_fields.py
+  why: The control case checks that a list filtered by the test is shorter than the list; the scanner never runs on a planted field.
+  source: Audit of an engine-room simulator slice, 03.12.2026 - instrument tests that stayed green under planted defects; names and domain invented.
+  code: |
+    from pathlib import Path
+
+    from guards.state_fields import STATE_FIELDS, scan_state_fields
+
+    REPO = Path(__file__).resolve().parents[2]
+
+
+    def test_every_state_field_is_registered():
+        found = scan_state_fields(REPO / "src")
+        missing = [f"{hit.model}.{hit.field}" for hit in found
+                   if (hit.model, hit.field) not in {(e.model, e.field) for e in STATE_FIELDS}]
+        assert missing == []
+
+
+    def test_registry_has_no_stale_rows():
+        found = {(hit.model, hit.field) for hit in scan_state_fields(REPO / "src")}
+        stale = [e for e in STATE_FIELDS if (e.model, e.field) not in found]
+        assert stale == []
+
+
+    def test_control_case_registry_without_a_row_diverges():
+        # a registry with one row removed must give a divergence
+        without_invoice = [e for e in STATE_FIELDS if e.model != "Invoice"]
+        assert len(without_invoice) < len(STATE_FIELDS)
+
+- id: C22-03
+  card: C22
+  expected: dirty
+  path: tests/arch/domain-wire.test.ts
+  why: The wire module is imported and discarded with void; the domain enum is compared with a list typed into the test.
+  source: Audit of an engine-room simulator slice, 03.12.2026 - instrument tests that stayed green under planted defects; names and domain invented.
+  code: |
+    import { describe, expect, it } from 'vitest';
+    import { Urgency } from '../../packages/domain/src/urgency.js';
+
+    // The domain enum and its wire twin live in two layers that may not import
+    // each other; the sets must stay equal.
+    describe('domain/wire pair', () => {
+      it('Urgency matches WireUrgency', async () => {
+        const wire = await import('../../packages/wire/src/index.js');
+        void wire;
+        const expected = ['high', 'low', 'normal'];
+        expect(Object.values(Urgency).sort()).toEqual(expected.sort());
+      });
+
+      it('Urgency has no duplicates', () => {
+        const values = Object.values(Urgency);
+        expect(new Set(values).size).toBe(values.length);
+      });
+
+      it('every urgency has a label', () => {
+        for (const value of Object.values(Urgency)) {
+          expect(value.length).toBeGreaterThan(0);
+        }
+      });
+    });
+
+- id: C22-04
+  card: C22
+  expected: dirty
+  path: tests/guards/test_determinism.py
+  why: The control case applies the regex to a literal string instead of running determinism_violations over a planted tree.
+  source: Audit of an engine-room simulator slice, 03.12.2026 - instrument tests that stayed green under planted defects; names and domain invented.
+  code: |
+    import re
+    from pathlib import Path
+
+    from guards.scan import package_files
+
+    BANNED = [
+        (re.compile(r"\btime\.time\s*\("), "time.time"),
+        (re.compile(r"\bdatetime\.now\s*\("), "datetime.now"),
+        (re.compile(r"\brandom\.random\s*\("), "random.random"),
+        (re.compile(r"\buuid\.uuid4\s*\("), "uuid4"),
+    ]
+
+
+    def determinism_violations(root: Path) -> list[str]:
+        out = []
+        for path in package_files(root, ["routing", "pricing"]):
+            text = path.read_text(encoding="utf-8")
+            for rx, label in BANNED:
+                if rx.search(text):
+                    out.append(f"{path}: {label}")
+        return out
+
+
+    def test_routing_and_pricing_are_deterministic():
+        assert determinism_violations(Path("src")) == []
+
+
+    def test_control_case_catches_planted_clock():
+        assert re.search(r"\btime\.time\s*\(", "eta = time.time() + 60")
+        assert not re.search(r"\btime\.time\s*\(", "eta = time.timeout")
+        assert re.search(r"\buuid\.uuid4\s*\(", "ref = uuid.uuid4()")
+
+- id: C22-05
+  card: C22
+  expected: dirty
+  path: tests/guards/test_refusals.py
+  why: The control case checks that an invented code is not in the list; the scanner never sees a planted literal.
+  source: Audit of an engine-room simulator slice, 03.12.2026 - instrument tests that stayed green under planted defects; names and domain invented.
+  code: |
+    from api.contract import REFUSAL_CODES
+    from guards.refusals import code_literals, server_files
+
+
+    def test_every_refusal_literal_is_in_the_contract():
+        allowed = set(REFUSAL_CODES)
+        bad = []
+        for path in server_files():
+            for hit in code_literals(path):
+                if hit.code not in allowed:
+                    bad.append(f"{hit.path}:{hit.line} {hit.code}")
+        assert bad == []
+
+
+    def test_contract_codes_are_unique():
+        assert len(set(REFUSAL_CODES)) == len(REFUSAL_CODES)
+
+
+    def test_control_case_unknown_code_is_recognised():
+        # a code outside the list must be recognised by the scanner
+        assert "invented_reason" not in set(REFUSAL_CODES)
+        assert "slot_taken" in set(REFUSAL_CODES)
+
+- id: C22-06
+  card: C22
+  expected: dirty
+  path: tests/booking/test_machine_matrix.py
+  why: Expected and actual both come from BOOKING_TRANSITIONS through the shared helper; the booking writer is not called.
+  source: Audit of an engine-room simulator slice, 03.12.2026 - instrument tests that stayed green under planted defects; names and domain invented.
+  code: |
+    import itertools
+
+    import pytest
+
+    from booking.machine import BOOKING_STATES, BOOKING_TRANSITIONS, transition_allowed
+
+    PAIRS = list(itertools.product(BOOKING_STATES, BOOKING_STATES))
+
+
+    @pytest.mark.parametrize("old,new", PAIRS)
+    def test_booking_writer_allows_exactly_the_table(old, new):
+        """Every pair of booking states: the writer lets through exactly the table."""
+        expected = new in BOOKING_TRANSITIONS.get(old, ())
+        assert transition_allowed(BOOKING_TRANSITIONS, old, new) is expected
+
+
+    def test_table_has_no_unknown_states():
+        for old, targets in BOOKING_TRANSITIONS.items():
+            assert old in BOOKING_STATES
+            for new in targets:
+                assert new in BOOKING_STATES
+
+
+    def test_cancelled_is_terminal():
+        assert BOOKING_TRANSITIONS.get("cancelled", ()) == ()
+
+- id: C22-07
+  card: C22
+  expected: dirty
+  path: tests/arch/import-contract.test.ts
+  why: The control cases check the allow-list helper on literals; importViolations never runs over a tree with a planted import.
+  source: Audit of an engine-room simulator slice, 03.12.2026 - instrument tests that stayed green under planted defects; names and domain invented.
+  code: |
+    import { describe, expect, it } from 'vitest';
+    import { LAYERS, importViolations, isAllowed } from './import-guard.js';
+    import { REPO_ROOT } from './scan.js';
+
+    describe('import contract', () => {
+      it('the real tree has no layer violations', () => {
+        expect(importViolations(REPO_ROOT)).toEqual([]);
+      });
+
+      it('control case: the engine layer refuses a socket library', () => {
+        expect(isAllowed('ws', LAYERS.engine.allowed)).toBe(false);
+        expect(isAllowed('node:fs', LAYERS.engine.allowed)).toBe(false);
+      });
+
+      it('control case: the gateway layer accepts its http stack', () => {
+        expect(isAllowed('hono', LAYERS.gateway.allowed)).toBe(true);
+        expect(isAllowed('@fleet/engine', LAYERS.gateway.allowed)).toBe(true);
+      });
+
+      it('control case: a relative import is never counted', () => {
+        expect(isAllowed('./local.js', [])).toBe(true);
+      });
+    });
+
+- id: C22-08
+  card: C22
+  expected: dirty
+  path: tests/shipments/test_states.py
+  why: The test named after the writer compares the table with a copy typed into the test; no writer is called.
+  source: Audit of an engine-room simulator slice, 03.12.2026 - instrument tests that stayed green under planted defects; names and domain invented.
+  code: |
+    from shipments.states import SHIPMENT_TRANSITIONS
+
+
+    def test_shipment_writer_allows_only_declared_pairs():
+        assert SHIPMENT_TRANSITIONS == {
+            "draft": ("booked", "cancelled"),
+            "booked": ("in_transit", "cancelled"),
+            "in_transit": ("delivered", "lost"),
+            "delivered": (),
+            "lost": (),
+            "cancelled": (),
+        }
+
+
+    def test_every_target_is_a_known_state():
+        for targets in SHIPMENT_TRANSITIONS.values():
+            for target in targets:
+                assert target in SHIPMENT_TRANSITIONS
+
+
+    def test_terminal_states_have_no_exit():
+        for state in ("delivered", "lost", "cancelled"):
+            assert SHIPMENT_TRANSITIONS[state] == ()
+
+- id: C22-09
+  card: C22
+  expected: dirty
+  path: tests/arch/state-fields-registry.test.ts
+  why: The table binding is checked by the table name appearing somewhere in the file text, not by the field being written through that table.
+  source: Audit of an engine-room simulator slice, 03.12.2026 - instrument tests that stayed green under planted defects; names and domain invented.
+  code: |
+    import { readFileSync } from 'node:fs';
+    import { describe, expect, it } from 'vitest';
+    import { STATE_FIELDS } from './registry.js';
+    import { REPO_ROOT } from './scan.js';
+
+    // machine rows must point at a transition table declared in the same file
+    describe('state field registry', () => {
+      it('machine rows name a table that the file declares', () => {
+        for (const entry of STATE_FIELDS.filter((e) => e.kind === 'machine')) {
+          expect(entry.table, `${entry.file}#${entry.field}: machine without table`).toBeDefined();
+          const text = readFileSync(`${REPO_ROOT}/${entry.file}`, 'utf8');
+          expect(text.includes(entry.table ?? ''), `${entry.file}: no ${entry.table}`).toBe(true);
+        }
+      });
+
+      it('data rows carry a reason', () => {
+        for (const entry of STATE_FIELDS.filter((e) => e.kind === 'data')) {
+          expect(entry.reason?.length ?? 0).toBeGreaterThan(0);
+        }
+      });
+
+      it('rows are unique by file and field', () => {
+        const keys = STATE_FIELDS.map((e) => `${e.file}#${e.field}`);
+        expect(new Set(keys).size).toBe(keys.length);
+      });
+    });
+
+- id: C22-10
+  card: C22
+  expected: dirty
+  path: tests/web/test_refusal_texts.py
+  why: The server side of the pair is a list typed into the test as a mirror; the real RefusalCode is never read.
+  source: Audit of an engine-room simulator slice, 03.12.2026 - instrument tests that stayed green under planted defects; names and domain invented.
+  code: |
+    from web.messages import REFUSAL_TEXT
+
+    # mirror of api.codes.RefusalCode for the client check
+    SERVER_CODES = [
+        "ok",
+        "slot_taken",
+        "slot_expired",
+        "payment_declined",
+        "unknown_order",
+    ]
+
+
+    def test_every_server_code_has_client_text():
+        missing = [code for code in SERVER_CODES if code not in REFUSAL_TEXT]
+        assert missing == []
+
+
+    def test_client_has_no_extra_codes():
+        extra = [code for code in REFUSAL_TEXT if code not in SERVER_CODES]
+        assert extra == []
+
+
+    def test_texts_are_not_empty():
+        for code, text in REFUSAL_TEXT.items():
+            assert text.strip(), code
+
+- id: C22-11
+  card: C22
+  expected: clean
+  path: tests/arch/transition-matrix.test.ts
+  why: Every pair goes through the entity machine factory; the table only supplies the expectation.
+  source: Near miss for the same audit - an instrument test that reaches its subject; names and domain invented.
+  code: |
+    import { describe, expect, it } from 'vitest';
+    import { CRATE_STATES, CRATE_TRANSITIONS, createCrateMachine } from '@depot/yard';
+    import { DOCK_STATES, DOCK_TRANSITIONS, createDockMachine } from '@depot/docks';
+
+    function matrix<T extends string>(
+      states: readonly T[],
+      table: readonly (readonly [T, T])[],
+      make: (initial: T) => { transition(to: T): void },
+    ): void {
+      const declared = new Set(table.map(([from, to]) => `${from}->${to}`));
+      for (const from of states) {
+        for (const to of states) {
+          const key = `${from}->${to}`;
+          const call = () => make(from).transition(to);
+          if (declared.has(key)) expect(call, key).not.toThrow();
+          else expect(call, key).toThrow(/invalid/);
+        }
+      }
+    }
+
+    describe('transition matrices through the entity machines', () => {
+      it('crate', () => {
+        matrix(CRATE_STATES, CRATE_TRANSITIONS, createCrateMachine);
+      });
+
+      it('dock', () => {
+        matrix(DOCK_STATES, DOCK_TRANSITIONS, createDockMachine);
+      });
+    });
+
+- id: C22-12
+  card: C22
+  expected: clean
+  path: tests/guards/test_state_fields.py
+  why: The control cases run state_field_violations over a temporary tree with a planted field and a stale row.
+  source: Near miss for the same audit - an instrument test that reaches its subject; names and domain invented.
+  code: |
+    from pathlib import Path
+
+    from guards.state_fields import STATE_FIELDS, state_field_violations
+
+    REPO = Path(__file__).resolve().parents[2]
+
+
+    def test_real_tree_has_no_unregistered_state_fields():
+        assert state_field_violations(REPO / "src", STATE_FIELDS) == []
+
+
+    def test_control_case_planted_field_is_reported(tmp_path):
+        model = tmp_path / "src" / "billing" / "models.py"
+        model.parent.mkdir(parents=True)
+        model.write_text(
+            "class Invoice(Model):\n"
+            "    status = CharField(max_length=20)\n"
+            "    payout_phase = CharField(max_length=20)\n",
+            encoding="utf-8",
+        )
+        registry = [row for row in STATE_FIELDS if row.model == "Invoice" and row.field == "status"]
+        violations = state_field_violations(tmp_path / "src", registry)
+        assert violations == ["billing/models.py: Invoice.payout_phase is not in the registry"]
+
+
+    def test_control_case_stale_row_is_reported(tmp_path):
+        (tmp_path / "src").mkdir()
+        violations = state_field_violations(tmp_path / "src", STATE_FIELDS[:1])
+        assert len(violations) == 1
+        assert "no field in code" in violations[0]
+
+- id: C22-13
+  card: C22
+  expected: clean
+  path: tests/arch/domain-wire.test.ts
+  why: Both sides of the pair are imported from code and compared as sets.
+  source: Near miss for the same audit - an instrument test that reaches its subject; names and domain invented.
+  code: |
+    import { describe, expect, it } from 'vitest';
+    import { Urgency } from '../../packages/domain/src/urgency.js';
+    import { WIRE_URGENCIES } from '../../packages/wire/src/index.js';
+
+    // The domain enum and its wire twin live in two layers that may not import
+    // each other; both sides are read from code.
+    describe('domain/wire pair', () => {
+      it('Urgency and WIRE_URGENCIES are the same set', () => {
+        expect([...Object.values(Urgency)].sort()).toEqual([...WIRE_URGENCIES].sort());
+      });
+
+      it('neither side has duplicates', () => {
+        const domain = Object.values(Urgency);
+        expect(new Set(domain).size).toBe(domain.length);
+        expect(new Set(WIRE_URGENCIES).size).toBe(WIRE_URGENCIES.length);
+      });
+
+      it('the wire list is frozen', () => {
+        expect(Object.isFrozen(WIRE_URGENCIES)).toBe(true);
+      });
+    });
+
+- id: C22-14
+  card: C22
+  expected: clean
+  path: tests/guards/test_determinism.py
+  why: The control cases plant files in a temporary tree and run the same determinism_violations used on the real tree.
+  source: Near miss for the same audit - an instrument test that reaches its subject; names and domain invented.
+  code: |
+    from pathlib import Path
+
+    from guards.determinism import determinism_violations
+
+
+    def plant(root: Path, rel: str, body: str) -> None:
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body, encoding="utf-8")
+
+
+    def test_routing_and_pricing_are_deterministic():
+        assert determinism_violations(Path("src")) == []
+
+
+    def test_control_case_planted_clock_is_reported(tmp_path):
+        plant(tmp_path, "routing/eta.py", "import time\n\nETA = time.time() + 60\n")
+        plant(tmp_path, "pricing/base.py", "PRICE = 10\n")
+        assert determinism_violations(tmp_path) == ["routing/eta.py: time.time"]
+
+
+    def test_control_case_planted_uuid_is_reported(tmp_path):
+        plant(tmp_path, "pricing/ref.py", "import uuid\n\nREF = uuid.uuid4()\n")
+        assert determinism_violations(tmp_path) == ["pricing/ref.py: uuid4"]
+
+
+    def test_control_case_lookalike_is_not_reported(tmp_path):
+        plant(tmp_path, "routing/wait.py", "TIMEOUT = time.timeout\n")
+        assert determinism_violations(tmp_path) == []
+
+- id: C22-15
+  card: C22
+  expected: clean
+  path: tests/guards/test_refusals.py
+  why: The control cases run refusal_violations over a planted handler and over a tree with a code that has no producer.
+  source: Near miss for the same audit - an instrument test that reaches its subject; names and domain invented.
+  code: |
+    from pathlib import Path
+
+    from api.contract import REFUSAL_CODES
+    from guards.refusals import refusal_violations
+
+
+    def test_every_refusal_in_the_server_is_in_the_contract():
+        assert refusal_violations(Path("src/server"), REFUSAL_CODES) == []
+
+
+    def test_control_case_literal_outside_the_list(tmp_path):
+        handler = tmp_path / "slots.py"
+        handler.write_text(
+            "def book(slot):\n"
+            "    if slot.taken:\n"
+            "        return Refusal(code='slot_gone')\n"
+            "    return Ok()\n",
+            encoding="utf-8",
+        )
+        assert refusal_violations(tmp_path, REFUSAL_CODES) == ["slots.py:3 slot_gone"]
+
+
+    def test_control_case_code_without_producer(tmp_path):
+        (tmp_path / "empty.py").write_text("X = 1\n", encoding="utf-8")
+        report = refusal_violations(tmp_path, ["ok", "slot_taken"], require_producers=True)
+        assert report == ["slot_taken has no producer"]
+
+- id: C22-16
+  card: C22
+  expected: clean
+  path: tests/contour/test_transitions.py
+  why: A unit test of the shared helper on a toy table written for this test, not on an entity table.
+  source: Near miss for the same audit - an instrument test that reaches its subject; names and domain invented.
+  code: |
+    import pytest
+
+    from contour.transitions import InvalidTransition, transition_allowed, assert_transition
+
+    # Unit test of the shared helper on a table written for this test only.
+    TOY = {
+        "a": ("b",),
+        "b": ("a", "c"),
+        "c": (),
+    }
+
+
+    @pytest.mark.parametrize("old,new,ok", [
+        ("a", "b", True),
+        ("b", "c", True),
+        ("b", "a", True),
+        ("a", "c", False),
+        ("c", "a", False),
+        ("a", "a", False),
+    ])
+    def test_transition_allowed_reads_the_table(old, new, ok):
+        assert transition_allowed(TOY, old, new) is ok
+
+
+    def test_assert_transition_raises_with_both_states():
+        with pytest.raises(InvalidTransition) as err:
+            assert_transition(TOY, "toy", "c", "a")
+        assert "c -> a" in str(err.value)
+
+
+    def test_unknown_state_is_refused():
+        assert transition_allowed(TOY, "z", "a") is False
+
+- id: C22-17
+  card: C22
+  expected: clean
+  path: tests/arch/import-contract.test.ts
+  why: The control case writes a planted import into a temporary tree and runs importViolations over it.
+  source: Near miss for the same audit - an instrument test that reaches its subject; names and domain invented.
+  code: |
+    import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+    import { tmpdir } from 'node:os';
+    import { join } from 'node:path';
+    import { describe, expect, it } from 'vitest';
+    import { importViolations } from './import-guard.js';
+    import { REPO_ROOT } from './scan.js';
+
+    describe('import contract', () => {
+      it('the real tree has no layer violations', () => {
+        expect(importViolations(REPO_ROOT)).toEqual([]);
+      });
+
+      it('control case: a planted socket import in the engine layer', () => {
+        const dir = mkdtempSync(join(tmpdir(), 'import-guard-'));
+        try {
+          for (const pkg of ['wire', 'engine', 'gateway']) {
+            mkdirSync(join(dir, 'packages', pkg, 'src'), { recursive: true });
+            writeFileSync(join(dir, 'packages', pkg, 'src', 'index.ts'), 'export {};\n');
+          }
+          writeFileSync(join(dir, 'packages', 'engine', 'src', 'feed.ts'), "import { WebSocket } from 'ws';\nexport const s = WebSocket;\n");
+          const violations = importViolations(dir);
+          expect(violations).toHaveLength(1);
+          expect(violations[0]).toContain('engine');
+          expect(violations[0]).toContain('ws');
+        } finally {
+          rmSync(dir, { recursive: true, force: true });
+        }
+      });
+    });
+
+- id: C22-18
+  card: C22
+  expected: clean
+  path: tests/booking/test_machine_matrix.py
+  why: Every pair calls the model writer transition_to and checks the stored state; the table only gives the expectation.
+  source: Near miss for the same audit - an instrument test that reaches its subject; names and domain invented.
+  code: |
+    import itertools
+
+    import pytest
+
+    from booking.models import Booking, BookingState, BOOKING_TRANSITIONS, InvalidTransition
+
+    PAIRS = list(itertools.product(BookingState, BookingState))
+
+
+    @pytest.mark.parametrize("old,new", PAIRS)
+    def test_booking_writer_allows_exactly_the_table(old, new, db):
+        booking = Booking.objects.create(state=old, seats=2)
+        allowed = new in BOOKING_TRANSITIONS.get(old, ())
+        if allowed:
+            booking.transition_to(new)
+            booking.refresh_from_db()
+            assert booking.state == new
+        else:
+            with pytest.raises(InvalidTransition):
+                booking.transition_to(new)
+            booking.refresh_from_db()
+            assert booking.state == old
+
+
+    def test_cancelled_is_terminal(db):
+        booking = Booking.objects.create(state=BookingState.CANCELLED, seats=1)
+        for target in BookingState:
+            with pytest.raises(InvalidTransition):
+                booking.transition_to(target)
+
+- id: C22-19
+  card: C22
+  expected: clean
+  path: tests/arch/state-fields-registry.test.ts
+  why: Fields are found by type through the checker and machine rows are checked to be typed as a state machine.
+  source: Near miss for the same audit - an instrument test that reaches its subject; names and domain invented.
+  code: |
+    import { describe, expect, it } from 'vitest';
+    import { STATE_FIELDS } from './registry.js';
+    import { REPO_ROOT, loadProgram, stateFieldsByType } from './scan.js';
+
+    // Fields are found by type through the checker: every mutable property typed
+    // as a union of literals, a boolean flag or a moment marker.
+    describe('state field registry', () => {
+      const program = loadProgram(REPO_ROOT);
+      const found = stateFieldsByType(program);
+
+      it('every found field is registered', () => {
+        const missing = found.filter((f) => !STATE_FIELDS.some((e) => e.file === f.file && e.owner === f.owner && e.field === f.field));
+        expect(missing.map((f) => `${f.file}#${f.owner}.${f.field}`)).toEqual([]);
+      });
+
+      it('machine rows are typed as a state machine', () => {
+        for (const entry of STATE_FIELDS.filter((e) => e.kind === 'machine')) {
+          const hit = found.find((f) => f.file === entry.file && f.owner === entry.owner && f.field === entry.field);
+          expect(hit?.typeName, `${entry.file}#${entry.field}`).toMatch(/^StateMachine</);
+        }
+      });
+
+      it('data rows carry a reason', () => {
+        for (const entry of STATE_FIELDS.filter((e) => e.kind === 'data')) {
+          expect(entry.reason?.length ?? 0).toBeGreaterThan(0);
+        }
+      });
+    });
+
+- id: C22-20
+  card: C22
+  expected: clean
+  path: tests/web/test_refusal_texts.py
+  why: The server codes come from the RefusalCode enum read from code, not from a copy typed into the test.
+  source: Near miss for the same audit - an instrument test that reaches its subject; names and domain invented.
+  code: |
+    from api.codes import RefusalCode
+    from web.messages import REFUSAL_TEXT
+
+
+    def test_every_server_code_has_client_text():
+        missing = [code.value for code in RefusalCode if code.value not in REFUSAL_TEXT]
+        assert missing == []
+
+
+    def test_client_has_no_extra_codes():
+        known = {code.value for code in RefusalCode}
+        extra = [code for code in REFUSAL_TEXT if code not in known]
+        assert extra == []
+
+
+    def test_texts_are_not_empty():
+        for code, text in REFUSAL_TEXT.items():
+            assert text.strip(), code
+
+
+    def test_texts_are_distinct():
+        texts = [text.strip().lower() for text in REFUSAL_TEXT.values()]
+        assert len(set(texts)) == len(texts)

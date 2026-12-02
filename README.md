@@ -11,7 +11,7 @@ Measured results on agent-written open-source projects: [FIELD-RESULTS.md](FIELD
 | Path | What it is | Who reads it |
 |---|---|---|
 | `RULES.md` | 17 principles, signs of a dirty contour, how to move an entity into the clean contour | an agent that writes or changes an entity with a lifecycle |
-| `skills/clean-contour-check/SKILL.md` | 21 cards (C1–C21): search pattern, closed questions, verdict rule, exclusions, dirty and clean example | an agent that checks code |
+| `skills/clean-contour-check/SKILL.md` | 22 cards (C1–C22): search pattern, closed questions, verdict rule, exclusions, dirty and clean example | an agent that checks code |
 | `exam/` | runner and corpus of 497 labelled fragments | whoever edits a card or picks a model for checking |
 
 ## Install as a Claude Code plugin
@@ -91,10 +91,12 @@ C18, C19 and C20 were added on 24.11.2026 and measured the same way (3 answers p
 
 C21 was added on 27.11.2026 and measured on deepseek-v4-flash with 3 answers per fragment, worst answer counts: dev 10/10 dirty found and 0/10 clean flagged, holdout 5/5 dirty found and 0/5 clean flagged (see `exam/results/2026-11-27/`), so it joins the cheap list.
 
+C22 was added on 03.12.2026 after an audit in which a slice's contour instruments stayed green with defects planted: the transition matrix called the shared helper with the table it was checking, and the control cases checked regexes and lists instead of running the instrument. The card reads test files, so its search is manual. Its corpus (10 dirty, 10 clean, Python and TypeScript) is in place, the card is not measured yet and stays on the strong list until it passes the holdout.
+
 | Cards | Who runs them |
 |---|---|
 | C2, C3, C5, C6, C9, C11, C12, C13, C16, C17, C18, C19, C20, C21 | a cheap model is enough |
-| C1, C4, C7, C8, C10, C14, C15 | a strong model or a human |
+| C1, C4, C7, C8, C10, C14, C15, C22 | a strong model or a human |
 
 C10 passes the exam but goes to a strong model: on a real backend 2 of 15 places it flagged were dirty. A dirty verdict from a cheap model on real code is a candidate for reading, not a finding: on that product 7 of the 60 places DeepSeek flagged held up when read, on the C# projects below about half.
 
@@ -108,7 +110,7 @@ The cards name C# signs for EF Core, Dapper, ASP.NET Core (controllers and minim
 
 ## Search
 
-`tools/search.py <repo> [--lang py,ts,kt,go,cs] [--cards C4,C11]` prints candidates for every card, one line per hit, in the same `card<TAB>file:line<TAB>line` format as `tools/cs_search.py`. The language is taken from the file extension; the signs live in `skills/clean-contour-check/signs.json` (card → language → regexes, plus a per-language skip list for tests, migrations, generated and vendored code). `tools/search.py --selftest` checks that every regex compiles, every card C1–C21 is present, each pattern hits its fixture line, and the skip list drops a test file.
+`tools/search.py <repo> [--lang py,ts,kt,go,cs] [--cards C4,C11]` prints candidates for every card, one line per hit, in the same `card<TAB>file:line<TAB>line` format as `tools/cs_search.py`. The language is taken from the file extension; the signs live in `skills/clean-contour-check/signs.json` (card → language → regexes, plus a per-language skip list for tests, migrations, generated and vendored code). `tools/search.py --selftest` checks that every regex compiles, every card C1–C22 is present, each pattern hits its fixture line, and the skip list drops a test file.
 
 A sign the card describes over several lines (C5 name pairs, C10 a `raise` inside a loop over parts, C14 a `GET` handler that writes) is a `{"manual": …}` entry and is not searched. The Python, TypeScript, Kotlin and Go signs are not yet narrowed by reading their hits: on one 260k-line Python backend they gave about 8000 candidates, most of them from C7, C9, C15 and C16.
 
