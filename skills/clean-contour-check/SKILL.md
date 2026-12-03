@@ -1003,15 +1003,22 @@ const canCancel = order.status === "submitted";
 calls `connect(`, `execute(`, `executemany(`, `executescript(`, `urlopen(`,
 `SMTP(`, `sendmail(`, `IMAP4(`; SQL inside strings — `SELECT`, `INSERT INTO`,
 `UPDATE`, `DELETE FROM`, `CREATE TABLE`, `PRAGMA`, `WITH` — including multiline
-strings, aliases and SQL handed to a driver.
+strings, aliases and SQL handed to a driver; ORM and query-builder calls on a
+session or a client — SQLAlchemy `session.execute(` / `.get(` / `.scalar(` /
+`.add(` / `.commit(`, `db.query(`, Prisma `prisma.<model>.findMany(` /
+`.create(` / `.update(`, knex/drizzle `db.select(` / `db.insert(` — called
+from a route handler, a page or server action, or a function that also decides
+a state or a refusal. Schema migrations (`alembic/versions/`, `Migrations/`)
+are not rules and are not read.
 **Kotlin:** `DriverManager.getConnection(`, `connection.prepareStatement(`,
-`jdbcTemplate.query(`, `jakarta.mail`/`javax.mail` `Transport.send(`, a bare
+`jdbcTemplate.query(` / `NamedParameterJdbcTemplate`, `jakarta.mail`/`javax.mail` `Transport.send(`, a bare
 `HttpClient`/`OkHttpClient` call inside a service or a controller method.
 **Go:** `sql.Open(`, `db.Exec(`, `db.Query(`, `db.QueryRow(`, `http.Get(`,
 `http.Post(`, `smtp.SendMail(` inside a function that also picks a state or
 serves a request.
 **C#:** `new SqlCommand(`, Dapper `connection.Execute(` / `connection.Query(`,
-EF Core `ExecuteSqlRaw(` / `ExecuteSqlInterpolated(`, `new HttpClient(`,
+EF Core `ExecuteSqlRaw(` / `ExecuteSqlInterpolated(` / `FromSqlRaw(`, a
+`DbContext` (`_context.Orders…`, `SaveChangesAsync(`), `new HttpClient(`,
 `httpClient.GetAsync(` / `.PostAsync(`, `new SmtpClient(`, MailKit `ImapClient`,
 SQL in strings handed to a driver — inside a controller action, a minimal API
 endpoint or a service method that also decides a state, enforces a rule in a
@@ -1114,7 +1121,9 @@ def refusal_text(outcome: SendOutcome | None) -> str:
 `a["b"]["c"]` — on a mapping that came from `config.load(`, `json.load(`,
 `json.loads(`, a request body or form (`request.json()`, `request.form`,
 `parse_qs`), a mail message, a database column that holds JSON, a reply of
-another system.
+another system. TypeScript: `formData.get("…")`, `(await res.json()).x`,
+`JSON.parse(…) as T` — a cast is not a decoder. One function that reads many
+keys of the same raw mapping is one place, not one place per line.
 **Kotlin:** `JsonObject["…"]` reads outside the one decoder, a config
 `Map`/`Properties` walked by literal keys, Jackson `ObjectNode.get("…")` in
 logic.

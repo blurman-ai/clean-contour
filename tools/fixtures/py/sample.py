@@ -154,6 +154,8 @@ TERMINAL = set("done failed".split())
 ORDER = tuple("new done".split())
 
 # C18
+result = await session.execute(stmt)
+row = db.get(Order, order_id)
 import sqlite3
 import smtplib
 import imaplib
@@ -183,6 +185,8 @@ if TYPE_CHECKING:
     from app.web.stand import SendOutcome
 
 # C20
+sections = content_snapshot_json["sections"]
+code = meta.get("error_code")
 SETTINGS = config.load("site")
 data = json.load(open("x.json"))
 data = json.loads(raw)

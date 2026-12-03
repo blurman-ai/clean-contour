@@ -79,6 +79,9 @@ if (shipment.Order.Status == OrderStatus.Paid) { }
 <button [disabled]="order.status"></button>
 
 // C18
+await _context.SaveChangesAsync();
+var rows = await _db.Orders.FromSqlRaw(sql).ToListAsync();
+var reply = await http.GetAsync(url);
 var cmd = new SqlCommand("SELECT 1", conn);
 var client = new HttpClient();
 var smtp = new SmtpClient();

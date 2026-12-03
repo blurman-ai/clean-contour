@@ -125,6 +125,8 @@ if (attempts < 3) pass;
 if (role === "admin") pass;
 
 // C18
+const user = await prisma.user.findUnique({ where: { id } });
+const rows = await db.select().from(orders);
 fetch("/api/orders");
 axios.post("/api/orders", body);
 db.query("SELECT id FROM orders WHERE status = 'open'");
@@ -135,6 +137,9 @@ import { Request } from "express";
 import { OrderDto } from "../controllers/order";
 
 // C20
+const price = formData.get("price");
+const total = (await res.json()).chargedMinor;
+const msg = JSON.parse(raw) as { type: string };
 const raw = JSON.parse(text);
 const title = req.body["title"];
 const host = config["host"];

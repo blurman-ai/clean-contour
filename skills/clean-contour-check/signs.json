@@ -13,7 +13,10 @@
    "/bin/",
    "(^|/)(testkit|acceptance|experiments?)/",
    "(?:^|.*/)[^/]*(fixture|harness|proof)[^/]*$",
-   "(?:^|/)\\.?venv/"
+   "(?:^|/)\\.?venv/",
+   "alembic/versions/",
+   "(^|/)\\.github/",
+   "(^|/)\\.agents?/"
   ],
   "ts": [
    "(^|/)(tests?|test|__tests__)/",
@@ -26,7 +29,8 @@
    "wwwroot/(lib|vendor)",
    "(^|/)(testkit|acceptance|experiments?)/",
    "(?:^|.*/)[^/]*(fixture|harness|proof)[^/]*$",
-   "(?:^|/)\\.?venv/"
+   "(?:^|/)\\.?venv/",
+   "(^|/)\\.github/"
   ],
   "kt": [
    "(^|/)src/test/",
@@ -650,20 +654,26 @@
     "\\bIMAP4",
     "\\burlopen\\(",
     "\\b(?:requests|httpx)\\.(?:get|post|put|patch|delete|request)\\(",
-    "\"(?:SELECT|INSERT INTO|UPDATE|DELETE FROM|CREATE TABLE)\\b"
+    "\"(?:SELECT|INSERT INTO|UPDATE|DELETE FROM|CREATE TABLE)\\b",
+    "\\b(?:session|db|conn|cursor|tx)\\.(?:execute|get|scalar|scalars|query|add|add_all|delete|commit|merge|refresh|flush)\\(",
+    "\\bawait\\s+(?:session|db)\\.\\w+\\("
    ],
    "ts": [
     "\\bfetch\\(",
     "axios\\.(get|post|put|delete)\\(",
     "\\.query\\(\\s*[\"'`](?:SELECT|INSERT INTO|UPDATE|DELETE FROM)\\b",
-    "createTransport\\("
+    "createTransport\\(",
+    "\\bprisma\\.\\w+\\.(?:find\\w*|create\\w*|update\\w*|delete\\w*|upsert|count|aggregate|groupBy)\\(",
+    "\\b(?:db|knex|tx)\\.(?:select|insert|update|delete|query|execute)\\("
    ],
    "kt": [
     "DriverManager\\.getConnection\\(",
     "prepareStatement\\(",
     "jdbcTemplate\\.query\\(",
     "Transport\\.send\\(",
-    "jdbcTemplate\\.update\\("
+    "jdbcTemplate\\.update\\(",
+    "\\bjdbc\\w*\\.(?:query\\w*|update|execute|batchUpdate)\\(",
+    "NamedParameterJdbcTemplate"
    ],
    "go": [
     "sql\\.Open\\(",
@@ -680,7 +690,11 @@
     "\\bnew\\s+SmtpClient\\(",
     "ExecuteSqlRaw\\(",
     "ExecuteSqlInterpolated\\(",
-    "\\bnew\\s+MailMessage\\("
+    "\\bnew\\s+MailMessage\\(",
+    "\\.SaveChanges(?:Async)?\\(",
+    "\\b_(?:db|context|dbContext)\\.\\w+",
+    "\\.FromSql(?:Raw|Interpolated)?\\(",
+    "\\.(?:GetAsync|PostAsync|PutAsync|SendAsync)\\("
    ]
   },
   "C19": {
@@ -720,12 +734,18 @@
     "request\\.json\\(\\)",
     "parse_qs",
     "(?i)\\b(?:settings|config|cfg|payload|body|raw|reply|response)\\[\"[a-zA-Z0-9_-]+\"\\]",
-    "(?i)\\b(?:settings|config|cfg|payload|body|raw|reply|response)\\.get\\(\""
+    "(?i)\\b(?:settings|config|cfg|payload|body|raw|reply|response)\\.get\\(\"",
+    "(?i)\\b\\w*(?:_json|meta|metadata|data|state|result|payload|event|msg|message|record|row|item)\\[\\\"[a-zA-Z0-9_-]+\\\"\\]",
+    "(?i)\\b\\w*(?:_json|meta|metadata|data|state|result|payload|event|msg|message|record|item)\\.get\\(\\\"[a-zA-Z0-9_-]+\\\""
    ],
    "ts": [
     "JSON\\.parse\\(",
     "req\\.body\\[\"",
-    "config\\[\""
+    "config\\[\"",
+    "\\b(?:formData|fd|form)\\.get\\([\\\"\\x27]",
+    "\\.json\\(\\)\\s*(?:as\\b|\\)?\\.)",
+    "\\bas\\s+\\{",
+    "JSON\\.parse\\([^)]*\\)\\s*as\\b"
    ],
    "kt": [
     "JsonObject\\[\"",

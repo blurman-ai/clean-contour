@@ -110,6 +110,8 @@ if (attempts < 3) pass
 if (role == "admin") pass
 
 // C18
+private val named: NamedParameterJdbcTemplate = template
+jdbc.queryForList(sql, params)
 DriverManager.getConnection(url)
 connection.prepareStatement(sql)
 jdbcTemplate.query(sql)
