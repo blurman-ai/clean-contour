@@ -101,7 +101,7 @@ C22 (an external call without a deadline) was added the same day and measured th
 
 C29 was added on 03.12.2026 after an audit in which a slice's contour instruments stayed green with defects planted: the transition matrix called the shared helper with the table it was checking, and the control cases checked regexes and lists instead of running the instrument. The card reads test files, so its search is manual. Its corpus (10 dirty, 10 clean, Python and TypeScript) is in place, the card is not measured yet and stays on the strong list until it passes the holdout.
 
-C19 (logic imports the transport layer) was retired on 03.12.2026. A blind run over 160 random production files in 16 repositories (DeepSeek flash, every flag re-read by DeepSeek pro) confirmed 2 places, one of them arguable; the 24.11 field run confirmed 2 of 4. The import shapes it looks for are rare in practice, and where a rule does reach the transport, C18 already catches the call. The number stays free so old reports keep their meaning.
+C19 (logic imports the transport layer) was retired on 03.12.2026. A blind run over 150 random production files in 15 repositories (DeepSeek flash, every flag re-read by DeepSeek pro) confirmed 2 places, one of them arguable; the 24.11 field run confirmed 2 of 4. The import shapes it looks for are rare in practice, and where a rule does reach the transport, C18 already catches the call. The number stays free so old reports keep their meaning.
 
 | Cards | Who runs them |
 |---|---|

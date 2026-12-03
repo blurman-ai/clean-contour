@@ -1,0 +1,1910 @@
+{
+ "date": "2026-12-03T16:42:57+08:00",
+ "model": "deepseek-flash",
+ "repeat": 3,
+ "thresholds": {
+  "min_recall": 0.9,
+  "max_false": 0.1
+ },
+ "skill_sha": "8de2eb18fb1f",
+ "cards": [
+  "C18",
+  "C20"
+ ],
+ "split": null,
+ "summary": {
+  "C18": {
+   "dirty": 15,
+   "found": 15,
+   "clean": 15,
+   "flagged": 1,
+   "unsure": 0,
+   "unstable": 1,
+   "misses": [
+    "C18-28"
+   ],
+   "recall": 1.0,
+   "false_rate": 0.06666666666666667,
+   "pass": true,
+   "why_fail": []
+  },
+  "C20": {
+   "dirty": 15,
+   "found": 14,
+   "clean": 15,
+   "flagged": 0,
+   "unsure": 0,
+   "unstable": 1,
+   "misses": [
+    "C20-21"
+   ],
+   "recall": 0.9333333333333333,
+   "false_rate": 0.0,
+   "pass": true,
+   "why_fail": []
+  }
+ },
+ "pass_all": true,
+ "items": [
+  {
+   "id": "C18-01",
+   "card": "C18",
+   "expected": "dirty",
+   "path": "app/notices/dispatch.py",
+   "why": "The function opens an SMTP session, sends the message and in the same function moves the entity to a final state; the transport error never reaches the caller.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/notices/dispatch.py:17 | C18 | 1=yes, 2=yes | dirty | The smtplib.SMTP/sendmail driver call and the assignment of NoticeState.SENT are in the same send_notice function.",
+     "verdict": "dirty",
+     "reason": "The smtplib.SMTP/sendmail driver call and the assignment of NoticeState.SENT are in the same send_notice function.",
+     "error": null,
+     "seconds": 16.53
+    },
+    {
+     "raw": "app/notices/dispatch.py:17 | C18 | yes, yes | dirty | send_notice calls smtplib.SMTP/sendmail directly and then sets notice.state = NoticeState.SENT, so the driver and the entity's state decision sit in one function.",
+     "verdict": "dirty",
+     "reason": "send_notice calls smtplib.SMTP/sendmail directly and then sets notice.state = NoticeState.SENT, so the driver and the entity's state decision sit in one function.",
+     "error": null,
+     "seconds": 15.04
+    },
+    {
+     "raw": "app/notices/dispatch.py:17 | C18 | yes, yes | dirty | send_notice itself opens smtplib.SMTP and calls sendmail, then sets NoticeState.SENT, so transport and the entity's state decision sit in the same function.",
+     "verdict": "dirty",
+     "reason": "send_notice itself opens smtplib.SMTP and calls sendmail, then sets NoticeState.SENT, so transport and the entity's state decision sit in the same function.",
+     "error": null,
+     "seconds": 13.51
+    }
+   ]
+  },
+  {
+   "id": "C18-02",
+   "card": "C18",
+   "expected": "dirty",
+   "path": "app/runs/storage.py",
+   "why": "The function runs an UPDATE whose WHERE clause enforces a lifecycle rule (a run takes a letter only while it is going) and the function is also the place that decides whether the letter is accepted.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/runs/storage.py:17 | C18 | yes, yes | dirty | `add` calls `self.db.execute` directly and its `UPDATE ... WHERE state = 'going'` enforces the run-state rule while returning `rowcount == 1`.",
+     "verdict": "dirty",
+     "reason": "`add` calls `self.db.execute` directly and its `UPDATE ... WHERE state = 'going'` enforces the run-state rule while returning `rowcount == 1`.",
+     "error": null,
+     "seconds": 12.24
+    },
+    {
+     "raw": "app/runs/storage.py:17 | C18 | 1=yes, 2=yes | dirty | Letters.add calls sqlite3 directly and carries the domain rule `state = 'going'` in its WHERE clause, returning a state-like boolean.",
+     "verdict": "dirty",
+     "reason": "Letters.add calls sqlite3 directly and carries the domain rule `state = 'going'` in its WHERE clause, returning a state-like boolean.",
+     "error": null,
+     "seconds": 21.99
+    },
+    {
+     "raw": "app/runs/storage.py:17 | C18 | yes, yes | dirty | `self.db.execute` carries the domain rule `state = 'going'` in its `WHERE` and returns a state from `rowcount`, so the driver call and the rule sit in the same method.",
+     "verdict": "dirty",
+     "reason": "`self.db.execute` carries the domain rule `state = 'going'` in its `WHERE` and returns a state from `rowcount`, so the driver call and the rule sit in the same method.",
+     "error": null,
+     "seconds": 11.84
+    }
+   ]
+  },
+  {
+   "id": "C18-03",
+   "card": "C18",
+   "expected": "dirty",
+   "path": "app/runs/repository.py",
+   "why": "Schema creation carries a domain rule (a partial unique index — only one open run per scenario), and the same function decides what to do when the rule fires by writing a state.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/runs/repository.py:26 | C18 | yes, yes | dirty | The INSERT executes the sqlite3 driver directly, and the same `start` function returns the NOT_PREPARED state from the caught IntegrityError instead of letting the driver error surface.",
+     "verdict": "dirty",
+     "reason": "The INSERT executes the sqlite3 driver directly, and the same `start` function returns the NOT_PREPARED state from the caught IntegrityError instead of letting the driver error surface.",
+     "error": null,
+     "seconds": 11.93
+    },
+    {
+     "raw": "app/runs/repository.py:26 | C18 | 1=yes, 2=yes | dirty | start executes the INSERT itself and catches sqlite3.IntegrityError to return NOT_PREPARED with REFUSED, so the driver and the state/refusal decision share one function.",
+     "verdict": "dirty",
+     "reason": "start executes the INSERT itself and catches sqlite3.IntegrityError to return NOT_PREPARED with REFUSED, so the driver and the state/refusal decision share one function.",
+     "error": null,
+     "seconds": 20.75
+    },
+    {
+     "raw": "app/runs/repository.py:26 | C18 | 1=yes, 2=yes | dirty | start runs the INSERT through sqlite3 itself and the except branch converts the driver's IntegrityError into a NOT_PREPARED Run, so the driver call and the state decision are in the same function.",
+     "verdict": "dirty",
+     "reason": "start runs the INSERT through sqlite3 itself and the except branch converts the driver's IntegrityError into a NOT_PREPARED Run, so the driver call and the state decision are in the same function.",
+     "error": null,
+     "seconds": 21.84
+    }
+   ]
+  },
+  {
+   "id": "C18-04",
+   "card": "C18",
+   "expected": "dirty",
+   "path": "app/inventory/balance.py",
+   "why": "One function selects rows and turns the presence of a row into a stored verdict of the entity, so the decision and the SQL live together.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/inventory/balance.py:10 | C18 | 1=yes, 2=yes | dirty | settle itself calls db.execute on sqlite3 and then chooses the item's state FREE/RESERVED from whether the reservation row exists, so driver I/O and a state decision sit in the same function.",
+     "verdict": "dirty",
+     "reason": "settle itself calls db.execute on sqlite3 and then chooses the item's state FREE/RESERVED from whether the reservation row exists, so driver I/O and a state decision sit in the same function.",
+     "error": null,
+     "seconds": 7.8
+    },
+    {
+     "raw": "app/inventory/balance.py:10 | C18 | yes, yes | dirty | db.execute is called in settle and its row/None result chooses item.state (FREE or RESERVED), so the state comes from the driver call in the same function.",
+     "verdict": "dirty",
+     "reason": "db.execute is called in settle and its row/None result chooses item.state (FREE or RESERVED), so the state comes from the driver call in the same function.",
+     "error": null,
+     "seconds": 10.15
+    },
+    {
+     "raw": "app/inventory/balance.py:10 | C18 | yes, yes | dirty | settle calls db.execute directly and sets ItemState.FREE/RESERVED from the reservation row in the same function.",
+     "verdict": "dirty",
+     "reason": "settle calls db.execute directly and sets ItemState.FREE/RESERVED from the reservation row in the same function.",
+     "error": null,
+     "seconds": 9.43
+    }
+   ]
+  },
+  {
+   "id": "C18-05",
+   "card": "C18",
+   "expected": "dirty",
+   "path": "app/catalog/refresh.py",
+   "why": "The function opens an HTTP connection, decodes the price list and in the same body decides which prices are accepted and which state the catalog gets.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/catalog/refresh.py:23 | C18 | 1=yes, 2=yes | dirty | refresh() calls urllib.request.urlopen itself and then chooses the state value \"refused\" or \"ready\" from the fetched prices.",
+     "verdict": "dirty",
+     "reason": "refresh() calls urllib.request.urlopen itself and then chooses the state value \"refused\" or \"ready\" from the fetched prices.",
+     "error": null,
+     "seconds": 6.64
+    },
+    {
+     "raw": "app/catalog/refresh.py:23 | C18 | yes, yes | dirty | `refresh` calls `urllib.request.urlopen` itself and also decides the entity state (`\"refused\"` / `\"ready\"`), mixing transport with a state choice in one function.",
+     "verdict": "dirty",
+     "reason": "`refresh` calls `urllib.request.urlopen` itself and also decides the entity state (`\"refused\"` / `\"ready\"`), mixing transport with a state choice in one function.",
+     "error": null,
+     "seconds": 5.61
+    },
+    {
+     "raw": "app/catalog/refresh.py:23 | C18 | yes, yes | dirty | The HTTP driver call is in `refresh`, and the same function chooses the state `ready`/`refused` from the accepted prices.",
+     "verdict": "dirty",
+     "reason": "The HTTP driver call is in `refresh`, and the same function chooses the state `ready`/`refused` from the accepted prices.",
+     "error": null,
+     "seconds": 6.29
+    }
+   ]
+  },
+  {
+   "id": "C18-06",
+   "card": "C18",
+   "expected": "dirty",
+   "path": "app/orders/status.py",
+   "why": "A route handler issues an UPDATE of the order state itself; the request is served and the state is written in one function.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/orders/status.py:16 | C18 | yes, yes | dirty | `db.execute` is called directly here and the same function is a route handler that computes the order list shown to the user.\napp/orders/status.py:22 | C18 | yes, yes | dirty | `db.execute` is called directly here and the same function is a route handler whose `WHERE state <> SHIPPED` carries the domain rule.",
+     "verdict": "dirty",
+     "reason": "`db.execute` is called directly here and the same function is a route handler that computes the order list shown to the user.",
+     "error": null,
+     "seconds": 10.4
+    },
+    {
+     "raw": "app/orders/status.py:22 | C18 | yes, yes | dirty | The route handler calls sqlite3 directly with an UPDATE whose WHERE carries the order-state guard, so driver I/O and the domain state decision sit in the same function.",
+     "verdict": "dirty",
+     "reason": "The route handler calls sqlite3 directly with an UPDATE whose WHERE carries the order-state guard, so driver I/O and the domain state decision sit in the same function.",
+     "error": null,
+     "seconds": 35.93
+    },
+    {
+     "raw": "app/orders/status.py:14 | C18 | yes, yes | dirty | list_orders is a route handler that calls db.execute directly and returns order rows to the user, so transport and request-serving sit in the same function.",
+     "verdict": "dirty",
+     "reason": "list_orders is a route handler that calls db.execute directly and returns order rows to the user, so transport and request-serving sit in the same function.",
+     "error": null,
+     "seconds": 13.88
+    }
+   ]
+  },
+  {
+   "id": "C18-07",
+   "card": "C18",
+   "expected": "dirty",
+   "path": "app/mail/scan.py",
+   "why": "The function fetches messages over IMAP and in the same function decides which of them are invoices by their subject, so transport and the domain decision share one body.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/mail/scan.py:14 | C18 | yes, yes | dirty | scan itself calls imaplib select/search/fetch and also classifies subjects into invoice/letter, so direct mail I/O and a domain rule live in the same function.",
+     "verdict": "dirty",
+     "reason": "scan itself calls imaplib select/search/fetch and also classifies subjects into invoice/letter, so direct mail I/O and a domain rule live in the same function.",
+     "error": null,
+     "seconds": 16.72
+    },
+    {
+     "raw": "app/mail/scan.py:18 | C18 | yes, yes | dirty | scan calls the IMAP driver directly and also decides whether each message is an invoice or a letter, mixing transport with a domain rule.",
+     "verdict": "dirty",
+     "reason": "scan calls the IMAP driver directly and also decides whether each message is an invoice or a letter, mixing transport with a domain rule.",
+     "error": null,
+     "seconds": 24.7
+    },
+    {
+     "raw": "app/mail/scan.py:14 | C18 | 1=yes, 2=yes | dirty | scan drives the IMAP connection itself (select/search/fetch) and in the same function classifies each subject into Kind, so mail I/O and a domain decision share one function.",
+     "verdict": "dirty",
+     "reason": "scan drives the IMAP connection itself (select/search/fetch) and in the same function classifies each subject into Kind, so mail I/O and a domain decision share one function.",
+     "error": null,
+     "seconds": 18.07
+    }
+   ]
+  },
+  {
+   "id": "C18-08",
+   "card": "C18",
+   "expected": "dirty",
+   "path": "app/warehouse/document.py",
+   "why": "The function inserts a document row and computes its number from a config table inside the same function, so the business numbering rule sits in the SQL-writing body.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/warehouse/document.py:13 | C18 | yes, yes | dirty | next_number itself calls the sqlite driver and computes the next document number from a per-kind WHERE — a value shown to the user, not mere transport.",
+     "verdict": "dirty",
+     "reason": "next_number itself calls the sqlite driver and computes the next document number from a per-kind WHERE — a value shown to the user, not mere transport.",
+     "error": null,
+     "seconds": 15.19
+    },
+    {
+     "raw": "app/warehouse/document.py:13 | C18 | yes, yes | dirty | next_number itself runs db.execute(\"SELECT MAX(number)...\") and computes the next document number shown to the user, so driver I/O sits inside a rule.",
+     "verdict": "dirty",
+     "reason": "next_number itself runs db.execute(\"SELECT MAX(number)...\") and computes the next document number shown to the user, so driver I/O sits inside a rule.",
+     "error": null,
+     "seconds": 19.78
+    },
+    {
+     "raw": "app/warehouse/document.py:13 | C18 | yes, yes | dirty | next_number itself calls db.execute with a SELECT and computes the next document number from MAX, a domain value shown to the user.",
+     "verdict": "dirty",
+     "reason": "next_number itself calls db.execute with a SELECT and computes the next document number from MAX, a domain value shown to the user.",
+     "error": null,
+     "seconds": 8.92
+    }
+   ]
+  },
+  {
+   "id": "C18-09",
+   "card": "C18",
+   "expected": "dirty",
+   "path": "app/shipments/assign.py",
+   "why": "One function checks for an active assignment with SQL and then inserts a new one, so the one-active rule is enforced by the I/O body instead of the state writer.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/shipments/assign.py:19 | C18 | 1=yes, 2=yes | dirty | The assign function calls db.execute to INSERT while also checking the current holder and raising Refused, so the driver and the rule/refusal are in the same function.",
+     "verdict": "dirty",
+     "reason": "The assign function calls db.execute to INSERT while also checking the current holder and raising Refused, so the driver and the rule/refusal are in the same function.",
+     "error": null,
+     "seconds": 10.45
+    },
+    {
+     "raw": "app/shipments/assign.py:19 | C18 | yes, yes | dirty | assign issues the INSERT directly while its preceding current() check decides whether to raise Refused, so the driver and the rule sit in the same function.",
+     "verdict": "dirty",
+     "reason": "assign issues the INSERT directly while its preceding current() check decides whether to raise Refused, so the driver and the rule sit in the same function.",
+     "error": null,
+     "seconds": 25.76
+    },
+    {
+     "raw": "app/shipments/assign.py:19 | C18 | yes, yes | dirty | assign calls sqlite3 itself to INSERT the assignment and also raises Refused based on the held value it read, so direct driver I/O and a refusal decision sit in the same function.",
+     "verdict": "dirty",
+     "reason": "assign calls sqlite3 itself to INSERT the assignment and also raises Refused based on the held value it read, so direct driver I/O and a refusal decision sit in the same function.",
+     "error": null,
+     "seconds": 12.52
+    }
+   ]
+  },
+  {
+   "id": "C18-10",
+   "card": "C18",
+   "expected": "dirty",
+   "path": "app/reports/export.py",
+   "why": "The loop writes every part with its own INSERT and sets the whole report to failed on the first part that fails, so the database calls and the all-or-nothing rule share one function.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/reports/export.py:20 | C18 | yes, yes | dirty | `build` itself runs `db.execute(\"DELETE ...\")` and sets `ReportState.FAILED`/`READY`, so the driver call and the state decision share one function.",
+     "verdict": "dirty",
+     "reason": "`build` itself runs `db.execute(\"DELETE ...\")` and sets `ReportState.FAILED`/`READY`, so the driver call and the state decision share one function.",
+     "error": null,
+     "seconds": 9.5
+    },
+    {
+     "raw": "app/reports/export.py:20 | C18 | 1=yes, 2=yes | dirty | build calls db.execute(\"DELETE FROM report_parts …\") directly in the except branch and sets report.state to FAILED/READY itself, so the driver call and the state decision sit in the same function.",
+     "verdict": "dirty",
+     "reason": "build calls db.execute(\"DELETE FROM report_parts …\") directly in the except branch and sets report.state to FAILED/READY itself, so the driver call and the state decision sit in the same function.",
+     "error": null,
+     "seconds": 9.0
+    },
+    {
+     "raw": "app/reports/export.py:20 | C18 | 1=yes, 2=yes | dirty | build itself calls db.execute (DELETE) and on sqlite3.OperationalError chooses ReportState.FAILED and on success ReportState.READY, so the driver and the state decision sit in the same function.",
+     "verdict": "dirty",
+     "reason": "build itself calls db.execute (DELETE) and on sqlite3.OperationalError chooses ReportState.FAILED and on success ReportState.READY, so the driver and the state decision sit in the same function.",
+     "error": null,
+     "seconds": 6.82
+    }
+   ]
+  },
+  {
+   "id": "C18-11",
+   "card": "C18",
+   "expected": "clean",
+   "path": "app/mail/imap.py",
+   "why": "The module is the mail adapter — every driver call is the whole job of its function and the only decision is mapping a driver error to a code.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/mail/imap.py:17 | C18 | 1=yes, 2=no | clean | The IMAP driver is called here, but the function only opens/logs in/logs out and maps the driver error to the `Unavailable` code — pure transport with no state, rule or refusal of its own (and `uids` likewise only passes the caller's `criteria` to the driver).",
+     "verdict": "clean",
+     "reason": "The IMAP driver is called here, but the function only opens/logs in/logs out and maps the driver error to the `Unavailable` code — pure transport with no state, rule or refusal of its own (and `uids` likewise only passes the caller's `criteria` to the driver).",
+     "error": null,
+     "seconds": 7.84
+    },
+    {
+     "raw": "app/mail/imap.py:17 | C18 | yes, yes | clean | The imaplib connection/login, logout, and error-to-code mapping are the mail adapter's whole job, so the adapter exception applies and no domain rule or request handling is present.",
+     "verdict": "clean",
+     "reason": "The imaplib connection/login, logout, and error-to-code mapping are the mail adapter's whole job, so the adapter exception applies and no domain rule or request handling is present.",
+     "error": null,
+     "seconds": 16.53
+    },
+    {
+     "raw": "app/mail/imap.py:15 | C18 | yes, no | clean | session and uids call imaplib directly but only set up/yield the connection, map driver errors to Unavailable, or return raw search results — no domain rule, state or refusal is decided here.",
+     "verdict": "clean",
+     "reason": "session and uids call imaplib directly but only set up/yield the connection, map driver errors to Unavailable, or return raw search results — no domain rule, state or refusal is decided here.",
+     "error": null,
+     "seconds": 9.84
+    }
+   ]
+  },
+  {
+   "id": "C18-12",
+   "card": "C18",
+   "expected": "clean",
+   "path": "app/runs/finish.py",
+   "why": "The rule function decides through the state writer and calls adapter methods; the driver stay behind save() and forget(), so the I/O is not in this body.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/runs/finish.py:25 | C18 | no, yes | clean | `finish` reaches the driver only through the project's adapters `runs.open`, `runs.save` and `store.forget_trip`, while its state decision (`Refused.WRITING`) rests on `writing` and `run.state` in the fragment, not on a driver call.",
+     "verdict": "clean",
+     "reason": "`finish` reaches the driver only through the project's adapters `runs.open`, `runs.save` and `store.forget_trip`, while its state decision (`Refused.WRITING`) rests on `writing` and `run.state` in the fragment, not on a driver call.",
+     "error": null,
+     "seconds": 5.65
+    },
+    {
+     "raw": "app/runs/finish.py:27 | C18 | no, yes | clean | runs.save and store.forget_trip are the project's own adapter methods, so the function itself calls no database, mail or HTTP driver, even though it decides Refused.WRITING and the CLEANING state before handing the write to the adapter.",
+     "verdict": "clean",
+     "reason": "runs.save and store.forget_trip are the project's own adapter methods, so the function itself calls no database, mail or HTTP driver, even though it decides Refused.WRITING and the CLEANING state before handing the write to the adapter.",
+     "error": null,
+     "seconds": 10.32
+    },
+    {
+     "raw": "app/runs/finish.py:25 | C18 | 1=no, 2=yes | clean | The driver stays behind the adapters (store.forget_trip, runs.save); finish only chooses state and refusal, so no direct I/O is here.",
+     "verdict": "clean",
+     "reason": "The driver stays behind the adapters (store.forget_trip, runs.save); finish only chooses state and refusal, so no direct I/O is here.",
+     "error": null,
+     "seconds": 8.91
+    }
+   ]
+  },
+  {
+   "id": "C18-13",
+   "card": "C18",
+   "expected": "clean",
+   "path": "app/storage/schema.py",
+   "why": "The function only opens the connection and creates the tables; there is no domain rule and nothing else in the body, so this is adapter set-up.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/storage/schema.py:24 | C18 | 1 yes, 2 no | clean | sqlite3.connect/executescript here only create the schema and set up the connection (and PRAGMA optimize in close() only tears it down), with no WHERE guard, uniqueness rule or state decision in either function.",
+     "verdict": "clean",
+     "reason": "sqlite3.connect/executescript here only create the schema and set up the connection (and PRAGMA optimize in close() only tears it down), with no WHERE guard, uniqueness rule or state decision in either function.",
+     "error": null,
+     "seconds": 6.76
+    },
+    {
+     "raw": "app/storage/schema.py:24 | C18 | yes, no | clean | `connect()` calls `sqlite3.connect`/`executescript` but only sets up the connection and creates the schema, with no domain rule, state or refusal in it.",
+     "verdict": "clean",
+     "reason": "`connect()` calls `sqlite3.connect`/`executescript` but only sets up the connection and creates the schema, with no domain rule, state or refusal in it.",
+     "error": null,
+     "seconds": 5.72
+    },
+    {
+     "raw": "app/storage/schema.py:26 | C18 | yes, no | clean | connect() calls sqlite3.connect and executescript(SCHEMA), but this is only connection set-up and table creation with no domain rule in the DDL (no index/uniqueness) and no state or refusal decided here.",
+     "verdict": "clean",
+     "reason": "connect() calls sqlite3.connect and executescript(SCHEMA), but this is only connection set-up and table creation with no domain rule in the DDL (no index/uniqueness) and no state or refusal decided here.",
+     "error": null,
+     "seconds": 5.85
+    }
+   ]
+  },
+  {
+   "id": "C18-14",
+   "card": "C18",
+   "expected": "clean",
+   "path": "app/notices/envelope.py",
+   "why": "The fragment names an SMTP policy of the email library to keep long header lines; no socket is opened and no rule is decided.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/notices/envelope.py:9 | C18 | 1=no, 2=no | clean | policy.SMTP is an email formatting policy rather than a mail driver, and build only assembles a message without deciding a state, refusal, domain rule, or request.",
+     "verdict": "clean",
+     "reason": "policy.SMTP is an email formatting policy rather than a mail driver, and build only assembles a message without deciding a state, refusal, domain rule, or request.",
+     "error": null,
+     "seconds": 6.7
+    },
+    {
+     "raw": "app/notices/envelope.py:21 | C18 | 1=no, 2=no | clean | build composes an EmailMessage via the stdlib email package only — no driver call, no state or refusal; the search hit on \"SMTP\" is a policy identifier, not a send.",
+     "verdict": "clean",
+     "reason": "build composes an EmailMessage via the stdlib email package only — no driver call, no state or refusal; the search hit on \"SMTP\" is a policy identifier, not a send.",
+     "error": null,
+     "seconds": 4.45
+    },
+    {
+     "raw": "app/notices/envelope.py:10 | C18 | no, no | clean | The fragment only builds an email message and its headers with the stdlib `email` package — no smtplib/socket driver call and no state, refusal or domain rule.",
+     "verdict": "clean",
+     "reason": "The fragment only builds an email message and its headers with the stdlib `email` package — no smtplib/socket driver call and no state, refusal or domain rule.",
+     "error": null,
+     "seconds": 7.77
+    }
+   ]
+  },
+  {
+   "id": "C18-15",
+   "card": "C18",
+   "expected": "clean",
+   "path": "app/warehouse/query.py",
+   "why": "The function builds a SELECT string and returns it; nothing is executed, so there is no driver call in the fragment.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/warehouse/query.py:16 | C18 | 1 no, 2 yes | clean | balances only builds the SELECT text (buyer/day/state guard in the WHERE) and hands it to the caller, so the driver call is not in this function.",
+     "verdict": "clean",
+     "reason": "balances only builds the SELECT text (buyer/day/state guard in the WHERE) and hands it to the caller, so the driver call is not in this function.",
+     "error": null,
+     "seconds": 8.91
+    },
+    {
+     "raw": "app/warehouse/query.py:16 | C18 | no, yes | clean | The SQL text and its WHERE guard come from `balances`, but the driver is called by the caller, not by this function.",
+     "verdict": "clean",
+     "reason": "The SQL text and its WHERE guard come from `balances`, but the driver is called by the caller, not by this function.",
+     "error": null,
+     "seconds": 9.72
+    },
+    {
+     "raw": "app/warehouse/query.py:16 | C18 | 1=no, 2=yes | clean | `balances` only assembles the SQL text with its WHERE guards and returns it; the driver is called by the caller, so this function never touches a DB driver itself.",
+     "verdict": "clean",
+     "reason": "`balances` only assembles the SQL text with its WHERE guards and returns it; the driver is called by the caller, so this function never touches a DB driver itself.",
+     "error": null,
+     "seconds": 9.1
+    }
+   ]
+  },
+  {
+   "id": "C18-16",
+   "card": "C18",
+   "expected": "clean",
+   "path": "app/site/forms.py",
+   "why": "Reading the request body is the transport job of this parser; the function only turns form fields into plain values and decides nothing about the domain.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/site/forms.py:11 | C18 | 1=no, 2=no | clean | `parse_qs` is a pure URL-encoding parser from `urllib.parse`, not a driver call, and the function only decodes the request body without a state, a refusal or a rule.",
+     "verdict": "clean",
+     "reason": "`parse_qs` is a pure URL-encoding parser from `urllib.parse`, not a driver call, and the function only decodes the request body without a state, a refusal or a rule.",
+     "error": null,
+     "seconds": 6.51
+    },
+    {
+     "raw": "app/site/forms.py:3 | C18 | 1=no, 2=no | clean | `urllib.parse.parse_qs` only parses the already-read request body — no database, mail or HTTP driver call is made in this module.",
+     "verdict": "clean",
+     "reason": "`urllib.parse.parse_qs` only parses the already-read request body — no database, mail or HTTP driver call is made in this module.",
+     "error": null,
+     "seconds": 6.32
+    },
+    {
+     "raw": "app/site/forms.py:3 | C18 | 1=no, 2=no | clean | `urllib.parse.parse_qs` is only a query-string parser imported here, not a driver call, and `fields`/`picked`/`one` merely decode the request body without deciding a state or rule.",
+     "verdict": "clean",
+     "reason": "`urllib.parse.parse_qs` is only a query-string parser imported here, not a driver call, and `fields`/`picked`/`one` merely decode the request body without deciding a state or rule.",
+     "error": null,
+     "seconds": 6.22
+    }
+   ]
+  },
+  {
+   "id": "C18-17",
+   "card": "C18",
+   "expected": "clean",
+   "path": "app/mail/settings.py",
+   "why": "The function checks the shape of mail settings (host, port, tls) and raises on a bad value; it opens no connection and decides nothing about messages.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/mail/settings.py:19 | C18 | 1=no, 2=no | clean | host, port and tls come from os.environ and the settings dict only; no database, mail or HTTP driver is called here, so nothing in the function does transport.",
+     "verdict": "clean",
+     "reason": "host, port and tls come from os.environ and the settings dict only; no database, mail or HTTP driver is called here, so nothing in the function does transport.",
+     "error": null,
+     "seconds": 7.66
+    },
+    {
+     "raw": "app/mail/settings.py:21 | C18 | no, yes | clean | access() resolves host/port from env and raises ValueError when unconfigured, but calls no database, mail or HTTP driver — the transport is not in this function.",
+     "verdict": "clean",
+     "reason": "access() resolves host/port from env and raises ValueError when unconfigured, but calls no database, mail or HTTP driver — the transport is not in this function.",
+     "error": null,
+     "seconds": 7.85
+    },
+    {
+     "raw": "app/mail/settings.py:18 | C18 | 1=no | clean | `access` reads `os.environ` and the settings dict only — no database, mail or HTTP driver call appears in the fragment, so there is no direct I/O to judge.",
+     "verdict": "clean",
+     "reason": "`access` reads `os.environ` and the settings dict only — no database, mail or HTTP driver call appears in the fragment, so there is no direct I/O to judge.",
+     "error": null,
+     "seconds": 6.22
+    }
+   ]
+  },
+  {
+   "id": "C18-18",
+   "card": "C18",
+   "expected": "clean",
+   "path": "app/storage/errors.py",
+   "why": "The function catches a driver error and re-raises it as the adapter's code; it performs no I/O of its own and makes no domain decision.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/storage/errors.py:27 | C18 | 1=yes, 2=no | clean | `db.execute(\"SELECT 1 FROM seen WHERE key = ?\")` is the storage adapter's own key lookup in `known()`, returning only a bool — no state, refusal, domain rule in the WHERE, or request is decided here.",
+     "verdict": "clean",
+     "reason": "`db.execute(\"SELECT 1 FROM seen WHERE key = ?\")` is the storage adapter's own key lookup in `known()`, returning only a bool — no state, refusal, domain rule in the WHERE, or request is decided here.",
+     "error": null,
+     "seconds": 10.92
+    },
+    {
+     "raw": "app/storage/errors.py:27 | C18 | yes, no | clean | known calls sqlite3 directly but only reads key existence, with no domain rule, state choice, refusal or request handling.",
+     "verdict": "clean",
+     "reason": "known calls sqlite3 directly but only reads key existence, with no domain rule, state choice, refusal or request handling.",
+     "error": null,
+     "seconds": 9.49
+    },
+    {
+     "raw": "app/storage/errors.py:28 | C18 | yes, no | clean | the sqlite3 driver call sits in a plain storage lookup that only reports whether a key exists, with no domain rule, state or refusal decided in the same function.",
+     "verdict": "clean",
+     "reason": "the sqlite3 driver call sits in a plain storage lookup that only reports whether a key exists, with no domain rule, state or refusal decided in the same function.",
+     "error": null,
+     "seconds": 10.05
+    }
+   ]
+  },
+  {
+   "id": "C18-19",
+   "card": "C18",
+   "expected": "clean",
+   "path": "app/storage/orders.py",
+   "why": "A repository method — it executes one SELECT and decodes rows into typed objects; the driver call is the whole job and no rule is decided on the way.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/storage/orders.py:30 | C18 | 1 = yes, 2 = no | clean | `one` calls sqlite3 directly, but its `WHERE number = ?` is a plain key lookup with no domain rule, state, or refusal, so it is only the storage adapter's driver call.",
+     "verdict": "clean",
+     "reason": "`one` calls sqlite3 directly, but its `WHERE number = ?` is a plain key lookup with no domain rule, state, or refusal, so it is only the storage adapter's driver call.",
+     "error": null,
+     "seconds": 15.93
+    },
+    {
+     "raw": "app/storage/orders.py:25 | C18 | yes, no | clean | Orders.all calls the sqlite driver directly but only reads rows and maps them to Order objects, with no rule, state choice, refusal, or request serving in the same function.",
+     "verdict": "clean",
+     "reason": "Orders.all calls the sqlite driver directly but only reads rows and maps them to Order objects, with no rule, state choice, refusal, or request serving in the same function.",
+     "error": null,
+     "seconds": 11.82
+    },
+    {
+     "raw": "app/storage/orders.py:25 | C18 | yes, no | clean | both `all` and `one` call sqlite3's `execute` directly, but each only reads rows and maps them to `Order` — the WHERE is a plain key lookup, and neither function chooses a state, raises a refusal, or enforces a domain rule.",
+     "verdict": "clean",
+     "reason": "both `all` and `one` call sqlite3's `execute` directly, but each only reads rows and maps them to `Order` — the WHERE is a plain key lookup, and neither function chooses a state, raises a refusal, or enforces a domain rule.",
+     "error": null,
+     "seconds": 12.59
+    }
+   ]
+  },
+  {
+   "id": "C18-20",
+   "card": "C18",
+   "expected": "clean",
+   "path": "app/service.py",
+   "why": "The composition root builds the storage and hands it to the wiring; the only driver use is the constructor, and the function computes no rule.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/service.py:13 | C18 | 1=no, 2=no | clean | `connect` is the project's own schema/connection set-up at module level, not a driver call inside a function, and it carries no domain rule or state decision.",
+     "verdict": "clean",
+     "reason": "`connect` is the project's own schema/connection set-up at module level, not a driver call inside a function, and it carries no domain rule or state decision.",
+     "error": null,
+     "seconds": 6.2
+    },
+    {
+     "raw": "app/service.py:14 | C18 | yes, no | clean | module-level `connect()` is connection set-up with no domain rule, refusal or state choice in it, so the driver sits in no rule or request handler.",
+     "verdict": "clean",
+     "reason": "module-level `connect()` is connection set-up with no domain rule, refusal or state choice in it, so the driver sits in no rule or request handler.",
+     "error": null,
+     "seconds": 8.77
+    },
+    {
+     "raw": "app/service.py:14 | C18 | 1 no, 2 no | clean | `connect(...)` at module level is connection set-up via the project's own schema helper, with no domain rule or state decided here.",
+     "verdict": "clean",
+     "reason": "`connect(...)` at module level is connection set-up via the project's own schema helper, with no domain rule or state decided here.",
+     "error": null,
+     "seconds": 6.42
+    }
+   ]
+  },
+  {
+   "id": "C18-21",
+   "card": "C18",
+   "expected": "dirty",
+   "path": "src/orders/routes.ts",
+   "why": "A route handler issues an UPDATE of the order state itself; the request is served and the state is written in one handler.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "src/orders/routes.ts:13 | C18 | yes, yes | dirty | The cancel route handler calls db.query itself with a domain guard in the WHERE (`state <> $3`), so the driver sits inside a request handler that also enforces a rule of the entity.",
+     "verdict": "dirty",
+     "reason": "The cancel route handler calls db.query itself with a domain guard in the WHERE (`state <> $3`), so the driver sits inside a request handler that also enforces a rule of the entity.",
+     "error": null,
+     "seconds": 10.86
+    },
+    {
+     "raw": "src/orders/routes.ts:8 | C18 | 1=yes, 2=yes | dirty | db.query hands a raw SELECT to the driver inside a route handler that returns the rows to the user.\nsrc/orders/routes.ts:13 | C18 | 1=yes, 2=yes | dirty | db.query hands an UPDATE with a domain rule in its WHERE (state <> Shipped) to the driver inside a route handler that then redirects.",
+     "verdict": "dirty",
+     "reason": "db.query hands a raw SELECT to the driver inside a route handler that returns the rows to the user.",
+     "error": null,
+     "seconds": 26.75
+    },
+    {
+     "raw": "src/orders/routes.ts:13 | C18 | yes, yes | dirty | the route handler passes raw UPDATE SQL with a domain rule (`state <> Shipped`) in the WHERE straight to the database driver while serving the cancel request.",
+     "verdict": "dirty",
+     "reason": "the route handler passes raw UPDATE SQL with a domain rule (`state <> Shipped`) in the WHERE straight to the database driver while serving the cancel request.",
+     "error": null,
+     "seconds": 16.05
+    }
+   ]
+  },
+  {
+   "id": "C18-22",
+   "card": "C18",
+   "expected": "dirty",
+   "path": "src/catalog/refresh.ts",
+   "why": "The function opens an HTTP connection, decodes the price list and in the same body decides which prices are accepted and which state the catalog gets.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "src/catalog/refresh.ts:15 | C18 | yes, yes | dirty | `refresh` calls the HTTP driver `fetch` directly and on the same path sets `current.state` to \"refused\"/\"ready\", choosing a state rather than only mapping a driver error.",
+     "verdict": "dirty",
+     "reason": "`refresh` calls the HTTP driver `fetch` directly and on the same path sets `current.state` to \"refused\"/\"ready\", choosing a state rather than only mapping a driver error.",
+     "error": null,
+     "seconds": 6.61
+    },
+    {
+     "raw": "src/catalog/refresh.ts:15 | C18 | yes, yes | dirty | refresh itself awaits the HTTP `fetch` and also computes the price list and picks the entity state (\"refused\"/\"ready\"), so transport and a state decision sit in the same function.",
+     "verdict": "dirty",
+     "reason": "refresh itself awaits the HTTP `fetch` and also computes the price list and picks the entity state (\"refused\"/\"ready\"), so transport and a state decision sit in the same function.",
+     "error": null,
+     "seconds": 5.82
+    },
+    {
+     "raw": "src/catalog/refresh.ts:15 | C18 | yes, yes | dirty | refresh itself calls the HTTP driver via fetch(url) and in the same function decides the state, setting current.state to \"refused\" or \"ready\".",
+     "verdict": "dirty",
+     "reason": "refresh itself calls the HTTP driver via fetch(url) and in the same function decides the state, setting current.state to \"refused\" or \"ready\".",
+     "error": null,
+     "seconds": 5.8
+    }
+   ]
+  },
+  {
+   "id": "C18-23",
+   "card": "C18",
+   "expected": "clean",
+   "path": "src/mail/smtp.ts",
+   "why": "The module is the mail adapter — every driver call is the whole job of its function and the only decision is mapping a driver error to the adapter's coded failure.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "src/mail/smtp.ts:29 | C18 | 1=yes, 2=no | clean | session.sendMail is the nodemailer driver and the catch only maps its error to Unavailable, so this function's whole job is transport with no state or rule of its own.",
+     "verdict": "clean",
+     "reason": "session.sendMail is the nodemailer driver and the catch only maps its error to Unavailable, so this function's whole job is transport with no state or rule of its own.",
+     "error": null,
+     "seconds": 7.25
+    },
+    {
+     "raw": "src/mail/smtp.ts:27 | C18 | 1=yes, 2=no | clean | The function’s whole job is the mail driver, mapping the driver error to `Unavailable` without deciding a domain state or enforcing a rule.",
+     "verdict": "clean",
+     "reason": "The function’s whole job is the mail driver, mapping the driver error to `Unavailable` without deciding a domain state or enforcing a rule.",
+     "error": null,
+     "seconds": 9.16
+    },
+    {
+     "raw": "src/mail/smtp.ts:16 | C18 | yes, no | clean | openSession calls nodemailer.createTransport directly, but it is connection set-up with only an error mapped to Unavailable, and sendMail likewise only wraps the driver's sendMail error — no domain rule, state or refusal is decided.",
+     "verdict": "clean",
+     "reason": "openSession calls nodemailer.createTransport directly, but it is connection set-up with only an error mapped to Unavailable, and sendMail likewise only wraps the driver's sendMail error — no domain rule, state or refusal is decided.",
+     "error": null,
+     "seconds": 7.93
+    }
+   ]
+  },
+  {
+   "id": "C18-24",
+   "card": "C18",
+   "expected": "clean",
+   "path": "src/runs/finish.ts",
+   "why": "The rule function decides through the state writer and calls adapter methods; the driver stays behind save() and forgetTrip(), so the I/O is not in this body.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "src/runs/finish.ts:15 | C18 | 1=no, 2=yes | clean | The database stays behind the Runs and Store adapter methods (`open`, `save`, `forgetTrip`, `tasksOf`), so the function itself reaches no driver even though it decides `Refused.Writing` and the `Cleaning` state.",
+     "verdict": "clean",
+     "reason": "The database stays behind the Runs and Store adapter methods (`open`, `save`, `forgetTrip`, `tasksOf`), so the function itself reaches no driver even though it decides `Refused.Writing` and the `Cleaning` state.",
+     "error": null,
+     "seconds": 6.51
+    },
+    {
+     "raw": "src/runs/finish.ts:15 | C18 | 1=no, 2=yes | clean | finish calls the project’s runs.open/runs.save and store adapter methods, while choosing Refused.Writing and the Cleaning state, so the driver sits behind the adapters.",
+     "verdict": "clean",
+     "reason": "finish calls the project’s runs.open/runs.save and store adapter methods, while choosing Refused.Writing and the Cleaning state, so the driver sits behind the adapters.",
+     "error": null,
+     "seconds": 13.25
+    },
+    {
+     "raw": "src/runs/finish.ts:15 | C18 | no, yes | clean | finish calls only the project's adapter methods (runs.open/save, store.forgetTrip) while deciding a refusal and state, so no database, mail, or HTTP driver is present in this function.",
+     "verdict": "clean",
+     "reason": "finish calls only the project's adapter methods (runs.open/save, store.forgetTrip) while deciding a refusal and state, so no database, mail, or HTTP driver is present in this function.",
+     "error": null,
+     "seconds": 10.0
+    }
+   ]
+  },
+  {
+   "id": "C18-25",
+   "card": "C18",
+   "expected": "dirty",
+   "path": "src/main/kotlin/app/runs/Letters.kt",
+   "why": "The function runs an UPDATE whose WHERE clause enforces a lifecycle rule (a run takes a letter only while it is going) and the function is also the place that decides whether the letter is accepted.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "src/main/kotlin/app/runs/Letters.kt:14 | C18 | yes, yes | dirty | `add` calls `jdbcTemplate.update` itself and carries the domain rule `state = 'going'` in its WHERE, turning the row count into a state via `updated == 1` instead of leaving the driver behind an adapter.",
+     "verdict": "dirty",
+     "reason": "`add` calls `jdbcTemplate.update` itself and carries the domain rule `state = 'going'` in its WHERE, turning the row count into a state via `updated == 1` instead of leaving the driver behind an adapter.",
+     "error": null,
+     "seconds": 6.42
+    },
+    {
+     "raw": "src/main/kotlin/app/runs/Letters.kt:13 | C18 | yes, yes | dirty | the function itself calls jdbcTemplate.update and its UPDATE carries the run-state rule `state = 'going'` in the WHERE, returning a chosen boolean",
+     "verdict": "dirty",
+     "reason": "the function itself calls jdbcTemplate.update and its UPDATE carries the run-state rule `state = 'going'` in the WHERE, returning a chosen boolean",
+     "error": null,
+     "seconds": 5.67
+    },
+    {
+     "raw": "src/main/kotlin/app/runs/Letters.kt:13 | C18 | yes, yes | dirty | add calls the database through jdbcTemplate.update itself, and its WHERE state = 'going' plus the updated == 1 result enforce a rule and return a state of the run.",
+     "verdict": "dirty",
+     "reason": "add calls the database through jdbcTemplate.update itself, and its WHERE state = 'going' plus the updated == 1 result enforce a rule and return a state of the run.",
+     "error": null,
+     "seconds": 6.47
+    }
+   ]
+  },
+  {
+   "id": "C18-26",
+   "card": "C18",
+   "expected": "clean",
+   "path": "src/main/kotlin/app/storage/Orders.kt",
+   "why": "A repository class — it executes SELECTs and decodes rows into typed objects; the driver call is the whole job and no rule is decided on the way.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "src/main/kotlin/app/storage/Orders.kt:28 | C18 | 1=yes, 2=no | clean | one() is a storage-adapter lookup: it runs jdbcTemplate.query with a key-only WHERE and returns the mapped row, choosing no state and enforcing no domain rule.",
+     "verdict": "clean",
+     "reason": "one() is a storage-adapter lookup: it runs jdbcTemplate.query with a key-only WHERE and returns the mapped row, choosing no state and enforcing no domain rule.",
+     "error": null,
+     "seconds": 11.33
+    },
+    {
+     "raw": "src/main/kotlin/app/storage/Orders.kt:23 | C18 | yes, no | clean | The adapter method calls JdbcTemplate directly but only selects and maps orders, without deciding a state, refusal, or domain rule.",
+     "verdict": "clean",
+     "reason": "The adapter method calls JdbcTemplate directly but only selects and maps orders, without deciding a state, refusal, or domain rule.",
+     "error": null,
+     "seconds": 11.66
+    },
+    {
+     "raw": "src/main/kotlin/app/storage/Orders.kt:28 | C18 | 1=yes, 2=no | clean | Orders.one calls jdbcTemplate.query directly, but its WHERE only matches the number key and neither refuses nor chooses a state, so it is a plain storage-adapter lookup; all() at line 23 likewise only maps rows.",
+     "verdict": "clean",
+     "reason": "Orders.one calls jdbcTemplate.query directly, but its WHERE only matches the number key and neither refuses nor chooses a state, so it is a plain storage-adapter lookup; all() at line 23 likewise only maps rows.",
+     "error": null,
+     "seconds": 21.74
+    }
+   ]
+  },
+  {
+   "id": "C18-27",
+   "card": "C18",
+   "expected": "dirty",
+   "path": "internal/shipments/assign.go",
+   "why": "One function checks for an active assignment with SQL and then inserts a new one, so the one-active rule is enforced by the I/O body instead of the state writer.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "internal/shipments/assign.go:28 | C18 | yes, yes | dirty | assign calls db.Exec directly and uses the held check to return a domain refusal before inserting.",
+     "verdict": "dirty",
+     "reason": "assign calls db.Exec directly and uses the held check to return a domain refusal before inserting.",
+     "error": null,
+     "seconds": 16.38
+    },
+    {
+     "raw": "internal/shipments/assign.go:20 | C18 | yes, yes | dirty | assign itself calls db.Exec (INSERT INTO assignments) and also returns the refusal \"the order is already held by %s\", so the driver call and the domain rule sit in one function.",
+     "verdict": "dirty",
+     "reason": "assign itself calls db.Exec (INSERT INTO assignments) and also returns the refusal \"the order is already held by %s\", so the driver call and the domain rule sit in one function.",
+     "error": null,
+     "seconds": 7.08
+    },
+    {
+     "raw": "internal/shipments/assign.go:20 | C18 | 1=yes, 2=yes | dirty | `assign` calls the driver itself with `db.Exec(\"INSERT INTO assignments …\")` and in the same function reads `current` and returns the refusal \"the order is already held by %s\" — the domain rule and the state live beside the driver call.",
+     "verdict": "dirty",
+     "reason": "`assign` calls the driver itself with `db.Exec(\"INSERT INTO assignments …\")` and in the same function reads `current` and returns the refusal \"the order is already held by %s\" — the domain rule and the state live beside the driver call.",
+     "error": null,
+     "seconds": 9.43
+    }
+   ]
+  },
+  {
+   "id": "C18-28",
+   "card": "C18",
+   "expected": "clean",
+   "path": "internal/storage/errors.go",
+   "why": "The function reads one key and wraps a driver error into the adapter's coded failure; it performs no domain decision of its own.",
+   "outcome": "flagged",
+   "answers": [
+    {
+     "raw": "internal/storage/errors.go:26 | C18 | 1=yes, 2=yes | dirty | `known` calls the driver directly with `db.QueryRow(\"SELECT 1 FROM seen WHERE key = ?\")` and itself decides the seen/not-seen state, turning `sql.ErrNoRows` into `false` — a domain rule and state inside the driver call, not an adapter that only maps errors.",
+     "verdict": "dirty",
+     "reason": "`known` calls the driver directly with `db.QueryRow(\"SELECT 1 FROM seen WHERE key = ?\")` and itself decides the seen/not-seen state, turning `sql.ErrNoRows` into `false` — a domain rule and state inside the driver call, not an adapter that only maps errors.",
+     "error": null,
+     "seconds": 6.2
+    },
+    {
+     "raw": "internal/storage/errors.go:26 | C18 | yes, no | clean | The QueryRow with WHERE key = ? is a plain existence lookup, and the function only maps ErrNoRows or the driver error to a boolean or an adapter code without choosing a domain state.",
+     "verdict": "clean",
+     "reason": "The QueryRow with WHERE key = ? is a plain existence lookup, and the function only maps ErrNoRows or the driver error to a boolean or an adapter code without choosing a domain state.",
+     "error": null,
+     "seconds": 8.28
+    },
+    {
+     "raw": "internal/storage/errors.go:26 | C18 | yes, no | clean | `known` does call the driver itself (`db.QueryRow(\"SELECT 1 FROM seen WHERE key = ?\")`), but the WHERE holds only a key lookup with no domain rule, and its error branch just maps driver errors (including `ErrNoRows` → false) to the coded `StorageDown`, so it is the adapter whose job is the driver.",
+     "verdict": "clean",
+     "reason": "`known` does call the driver itself (`db.QueryRow(\"SELECT 1 FROM seen WHERE key = ?\")`), but the WHERE holds only a key lookup with no domain rule, and its error branch just maps driver errors (including `ErrNoRows` → false) to the coded `StorageDown`, so it is the adapter whose job is the driver.",
+     "error": null,
+     "seconds": 13.78
+    }
+   ]
+  },
+  {
+   "id": "C18-29",
+   "card": "C18",
+   "expected": "dirty",
+   "path": "src/App.Orders/OrdersController.cs",
+   "why": "A controller action issues an UPDATE of the order state itself; the request is served and the state is written in one action.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "src/App.Orders/OrdersController.cs:28 | C18 | 1=yes, 2=yes | dirty | The Cancel action builds a SqlCommand and runs an UPDATE whose WHERE clause (`state <> 'shipped'`) enforces a domain rule while serving a request.",
+     "verdict": "dirty",
+     "reason": "The Cancel action builds a SqlCommand and runs an UPDATE whose WHERE clause (`state <> 'shipped'`) enforces a domain rule while serving a request.",
+     "error": null,
+     "seconds": 23.95
+    },
+    {
+     "raw": "src/App.Orders/OrdersController.cs:28 | C18 | 1=yes, 2=yes | dirty | the Cancel action builds its own `SqlCommand` and puts the domain rule (`state <> 'shipped'`) in the WHERE while choosing a state change and returning a redirect, so driver and rule sit in the same function.",
+     "verdict": "dirty",
+     "reason": "the Cancel action builds its own `SqlCommand` and puts the domain rule (`state <> 'shipped'`) in the WHERE while choosing a state change and returning a redirect, so driver and rule sit in the same function.",
+     "error": null,
+     "seconds": 8.5
+    },
+    {
+     "raw": "src/App.Orders/OrdersController.cs:28 | C18 | yes, yes | dirty | The Cancel action itself invokes SqlCommand and puts the shipped-state rule in the UPDATE's WHERE while serving the cancel request.",
+     "verdict": "dirty",
+     "reason": "The Cancel action itself invokes SqlCommand and puts the shipped-state rule in the UPDATE's WHERE while serving the cancel request.",
+     "error": null,
+     "seconds": 9.79
+    }
+   ]
+  },
+  {
+   "id": "C18-30",
+   "card": "C18",
+   "expected": "clean",
+   "path": "src/App.Storage/Orders.cs",
+   "why": "A repository class — it executes SELECTs and decodes rows into typed objects; the driver call is the whole job and no rule is decided on the way.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "src/App.Storage/Orders.cs:21 | C18 | 1=yes, 2=no | clean | All is a storage-adapter method whose only job is the SqlCommand query, with no state, refusal, or domain rule decided.",
+     "verdict": "clean",
+     "reason": "All is a storage-adapter method whose only job is the SqlCommand query, with no state, refusal, or domain rule decided.",
+     "error": null,
+     "seconds": 12.85
+    },
+    {
+     "raw": "src/App.Storage/Orders.cs:21 | C18 | yes, no | clean | `All()` issues its own `SqlCommand`/`ExecuteReaderAsync` (Q1 yes), but it only loads rows through the adapter's row mapper and returns a list — no state choice, refusal, `WHERE` guard rule or value computed for the user (Q2 no), so the whole job is the driver.",
+     "verdict": "clean",
+     "reason": "`All()` issues its own `SqlCommand`/`ExecuteReaderAsync` (Q1 yes), but it only loads rows through the adapter's row mapper and returns a list — no state choice, refusal, `WHERE` guard rule or value computed for the user (Q2 no), so the whole job is the driver.",
+     "error": null,
+     "seconds": 9.97
+    },
+    {
+     "raw": "src/App.Storage/Orders.cs:21 | C18 | yes, no | clean | The storage adapter builds a plain SELECT and only maps rows into Order; no state, refusal, or domain rule is decided here.",
+     "verdict": "clean",
+     "reason": "The storage adapter builds a plain SELECT and only maps rows into Order; no state, refusal, or domain rule is decided here.",
+     "error": null,
+     "seconds": 11.67
+    }
+   ]
+  },
+  {
+   "id": "C20-01",
+   "card": "C20",
+   "expected": "dirty",
+   "path": "app/print/forms.py",
+   "why": "The title of a printed form is read from the config mapping by two string literals in a helper that only needs the text; nothing in the fragment declares the shape of the config.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/print/forms.py:12 | C20 | yes, yes | dirty | SETTINGS comes from config.load(\"connector\") as a raw config dict, and title/manager/form read its nested literal keys without a decoder building typed values.",
+     "verdict": "dirty",
+     "reason": "SETTINGS comes from config.load(\"connector\") as a raw config dict, and title/manager/form read its nested literal keys without a decoder building typed values.",
+     "error": null,
+     "seconds": 6.23
+    },
+    {
+     "raw": "app/print/forms.py:10 | C20 | yes, yes | dirty | SETTINGS comes from config.load(\"connector\") and remains a raw mapping, while title/manager/form read it via literal keys without building typed values in this logic module.",
+     "verdict": "dirty",
+     "reason": "SETTINGS comes from config.load(\"connector\") and remains a raw mapping, while title/manager/form read it via literal keys without building typed values in this logic module.",
+     "error": null,
+     "seconds": 4.85
+    },
+    {
+     "raw": "app/print/forms.py:12 | C20 | yes, yes | dirty | SETTINGS comes from config.load(\"connector\") outside the code and is read by literal keys (\"documents\", \"print\", \"title\") with no dataclass/enum/TypedDict decoder in the fragment.",
+     "verdict": "dirty",
+     "reason": "SETTINGS comes from config.load(\"connector\") outside the code and is read by literal keys (\"documents\", \"print\", \"title\") with no dataclass/enum/TypedDict decoder in the fragment.",
+     "error": null,
+     "seconds": 5.53
+    }
+   ]
+  },
+  {
+   "id": "C20-02",
+   "card": "C20",
+   "expected": "dirty",
+   "path": "app/forwarder/order.py",
+   "why": "The XML of the forwarder order is assembled from the config mapping by string literals all over the body; the config's shape is not declared anywhere in the fragment.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/forwarder/order.py:22 | C20 | yes, yes | dirty | SETTINGS is the raw dict from config.load and build and party read its nested keys by string literals without building any typed value, and reading the config that feeds the outgoing payload still counts.",
+     "verdict": "dirty",
+     "reason": "SETTINGS is the raw dict from config.load and build and party read its nested keys by string literals without building any typed value, and reading the config that feeds the outgoing payload still counts.",
+     "error": null,
+     "seconds": 12.46
+    },
+    {
+     "raw": "app/forwarder/order.py:22 | C20 | yes, yes | dirty | SETTINGS is the raw config.load dict and build/party read literal keys from it and nested entry mappings without a typed decoder, only building outgoing XML.",
+     "verdict": "dirty",
+     "reason": "SETTINGS is the raw config.load dict and build/party read literal keys from it and nested entry mappings without a typed decoder, only building outgoing XML.",
+     "error": null,
+     "seconds": 17.62
+    },
+    {
+     "raw": "app/forwarder/order.py:22 | C20 | yes, yes | dirty | SETTINGS comes raw from config.load, and build reads its keys and nested keys by literals, while party reads the raw client entry, with no typed decoder even though it feeds an outgoing XML payload.",
+     "verdict": "dirty",
+     "reason": "SETTINGS comes raw from config.load, and build reads its keys and nested keys by literals, while party reads the raw client entry, with no typed decoder even though it feeds an outgoing XML payload.",
+     "error": null,
+     "seconds": 16.43
+    }
+   ]
+  },
+  {
+   "id": "C20-03",
+   "card": "C20",
+   "expected": "dirty",
+   "path": "app/connector/write.py",
+   "why": "The command for another system is built by walking the config mapping with literal keys in every branch; the config schema exists only as keys repeated across functions.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/connector/write.py:19 | C20 | yes, yes | dirty | SETTINGS comes from config.load and remains a raw nested mapping whose literal keys are read across value, write_command and print_command without a typed decoder.",
+     "verdict": "dirty",
+     "reason": "SETTINGS comes from config.load and remains a raw nested mapping whose literal keys are read across value, write_command and print_command without a typed decoder.",
+     "error": null,
+     "seconds": 10.4
+    },
+    {
+     "raw": "app/connector/write.py:19 | C20 | 1=yes, 2=yes | dirty | SETTINGS comes raw from config.load(\"connector\") and the fragment reads its nested keys (\"documents\", \"sample\", \"sample_fields\", \"fields\", \"print\", \"manager\", …) by literals without ever building a typed value, the outgoing payload dicts being built from those raw reads.",
+     "verdict": "dirty",
+     "reason": "SETTINGS comes raw from config.load(\"connector\") and the fragment reads its nested keys (\"documents\", \"sample\", \"sample_fields\", \"fields\", \"print\", \"manager\", …) by literals without ever building a typed value, the outgoing payload dicts being built from those raw reads.",
+     "error": null,
+     "seconds": 8.07
+    },
+    {
+     "raw": "app/connector/write.py:19 | C20 | yes, yes | dirty | SETTINGS comes raw from config.load(\"connector\") and both write_command and print_command read its nested keys by literals without decoding them into typed values.",
+     "verdict": "dirty",
+     "reason": "SETTINGS comes raw from config.load(\"connector\") and both write_command and print_command read its nested keys by literals without decoding them into typed values.",
+     "error": null,
+     "seconds": 11.87
+    }
+   ]
+  },
+  {
+   "id": "C20-04",
+   "card": "C20",
+   "expected": "dirty",
+   "path": "app/connector/answers.py",
+   "why": "The answer of another system comes back as a raw dict and its keys choose the refusal text and the branch, with no typed answer in the fragment.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/connector/answers.py:16 | C20 | yes, yes | dirty | `reply` is an external ERP payload still held as a raw dict, and its keys (`code`, `detail`, `posted`, `number`) are read by literals across `failure`/`refused`/`number_of`/`codes` with only one scalar coerced to `Code`, not decoded into a typed object.",
+     "verdict": "dirty",
+     "reason": "`reply` is an external ERP payload still held as a raw dict, and its keys (`code`, `detail`, `posted`, `number`) are read by literals across `failure`/`refused`/`number_of`/`codes` with only one scalar coerced to `Code`, not decoded into a typed object.",
+     "error": null,
+     "seconds": 9.24
+    },
+    {
+     "raw": "app/connector/answers.py:16 | C20 | yes, yes | dirty | the ERP reply arrives as an external raw dict and its keys (\"code\", \"detail\", \"posted\", \"number\") are read by literals across the formatting helpers instead of being decoded into a typed value.",
+     "verdict": "dirty",
+     "reason": "the ERP reply arrives as an external raw dict and its keys (\"code\", \"detail\", \"posted\", \"number\") are read by literals across the formatting helpers instead of being decoded into a typed value.",
+     "error": null,
+     "seconds": 46.57
+    },
+    {
+     "raw": "app/connector/answers.py:16 | C20 | yes, yes | dirty | The reply dict is a raw external ERP payload, and keys \"code\", \"detail\", \"posted\" and \"number\" are read by literals in these helpers without one decoder turning the payload into typed objects.",
+     "verdict": "dirty",
+     "reason": "The reply dict is a raw external ERP payload, and keys \"code\", \"detail\", \"posted\" and \"number\" are read by literals in these helpers without one decoder turning the payload into typed objects.",
+     "error": null,
+     "seconds": 17.14
+    }
+   ]
+  },
+  {
+   "id": "C20-05",
+   "card": "C20",
+   "expected": "dirty",
+   "path": "app/stand/letters.py",
+   "why": "The index of the history is a raw JSON list and every reader takes fields by literal keys; the row shape is declared nowhere in the module.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/stand/letters.py:13 | C20 | yes, yes | dirty | rows() returns raw json.loads rows, and the helpers read them by literal keys without building typed values or acting as a decoder.",
+     "verdict": "dirty",
+     "reason": "rows() returns raw json.loads rows, and the helpers read them by literal keys without building typed values or acting as a decoder.",
+     "error": null,
+     "seconds": 9.87
+    },
+    {
+     "raw": "app/stand/letters.py:13 | C20 | 1 yes, 2 yes | dirty | index.json is parsed by json.loads into raw dict rows, then literal keys are read across several, numbers, buyer_of, mailboxes_of and plants without any typed decoder.",
+     "verdict": "dirty",
+     "reason": "index.json is parsed by json.loads into raw dict rows, then literal keys are read across several, numbers, buyer_of, mailboxes_of and plants without any typed decoder.",
+     "error": null,
+     "seconds": 7.64
+    },
+    {
+     "raw": "app/stand/letters.py:13 | C20 | yes, yes | dirty | index.json is parsed by json.loads and returned as raw dicts, and its keys \"binding\", \"number\", \"buyer\", \"mailboxes\" and \"plant\" are read by literals without ever building a typed object.",
+     "verdict": "dirty",
+     "reason": "index.json is parsed by json.loads and returned as raw dicts, and its keys \"binding\", \"number\", \"buyer\", \"mailboxes\" and \"plant\" are read by literals without ever building a typed object.",
+     "error": null,
+     "seconds": 6.83
+    }
+   ]
+  },
+  {
+   "id": "C20-06",
+   "card": "C20",
+   "expected": "dirty",
+   "path": "app/runs/state.py",
+   "why": "A stored JSON blob is parsed in the run module and its keys drive the cleanup plan; the adapter that wrote the blob is the decoder, this module is not.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/runs/state.py:13 | C20 | yes, yes | dirty | the stored plan_text JSON is parsed by plan() into a raw list[dict] and its \"kind\"/\"command\" keys are read by literals in kinds, command_of and removals with no dataclass or decoder producing typed values.",
+     "verdict": "dirty",
+     "reason": "the stored plan_text JSON is parsed by plan() into a raw list[dict] and its \"kind\"/\"command\" keys are read by literals in kinds, command_of and removals with no dataclass or decoder producing typed values.",
+     "error": null,
+     "seconds": 8.22
+    },
+    {
+     "raw": "app/runs/state.py:14 | C20 | 1 yes, 2 yes | dirty | the plan steps come from the run.plan_text JSON column and their keys (\"kind\", \"command\") are read by literals in kinds/command_of/removals without any typed object being built.",
+     "verdict": "dirty",
+     "reason": "the plan steps come from the run.plan_text JSON column and their keys (\"kind\", \"command\") are read by literals in kinds/command_of/removals without any typed object being built.",
+     "error": null,
+     "seconds": 7.03
+    },
+    {
+     "raw": "app/runs/state.py:15 | C20 | yes, yes | dirty | plan() parses the stored plan_text JSON into raw dicts, and kinds/command_of/removals read literal \"kind\"/\"command\" keys without building a typed value or being the one decoder.",
+     "verdict": "dirty",
+     "reason": "plan() parses the stored plan_text JSON into raw dicts, and kinds/command_of/removals read literal \"kind\"/\"command\" keys without building a typed value or being the one decoder.",
+     "error": null,
+     "seconds": 7.79
+    }
+   ]
+  },
+  {
+   "id": "C20-07",
+   "card": "C20",
+   "expected": "dirty",
+   "path": "app/store/login.py",
+   "why": "The login rule reads three values of the site config by string literal and compares them; the config file's shape is not declared in the module.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/store/login.py:12 | C20 | yes, yes | dirty | SETTINGS comes from config.load(\"site\") as a raw config dict and every read uses a literal key with no dataclass, TypedDict or single decoder turning it into a typed value anywhere in the fragment.",
+     "verdict": "dirty",
+     "reason": "SETTINGS comes from config.load(\"site\") as a raw config dict and every read uses a literal key with no dataclass, TypedDict or single decoder turning it into a typed value anywhere in the fragment.",
+     "error": null,
+     "seconds": 6.41
+    },
+    {
+     "raw": "app/store/login.py:11 | C20 | yes, yes | dirty | SETTINGS is the raw mapping returned by config.load(\"site\"), and these literal key reads use config values directly without building a typed settings object.",
+     "verdict": "dirty",
+     "reason": "SETTINGS is the raw mapping returned by config.load(\"site\"), and these literal key reads use config values directly without building a typed settings object.",
+     "error": null,
+     "seconds": 10.38
+    },
+    {
+     "raw": "app/store/login.py:11 | C20 | yes, yes | dirty | SETTINGS is the raw config.load(\"site\") mapping, and its keys are read by literals across the fragment without any decoder into typed values.",
+     "verdict": "dirty",
+     "reason": "SETTINGS is the raw config.load(\"site\") mapping, and its keys are read by literals across the fragment without any decoder into typed values.",
+     "error": null,
+     "seconds": 7.32
+    }
+   ]
+  },
+  {
+   "id": "C20-08",
+   "card": "C20",
+   "expected": "dirty",
+   "path": "app/web/texts.py",
+   "why": "Page texts come from one config mapping and are chosen by the stored state name — a raw literal lookup in the page helper, with no typed view of the text table.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/web/texts.py:9 | C20 | yes, yes | dirty | TEXTS comes from config.load and its raw mapping is read by string-literal keys across these helpers without being decoded into typed values.",
+     "verdict": "dirty",
+     "reason": "TEXTS comes from config.load and its raw mapping is read by string-literal keys across these helpers without being decoded into typed values.",
+     "error": null,
+     "seconds": 7.02
+    },
+    {
+     "raw": "app/web/texts.py:9 | C20 | yes, yes | dirty | TEXTS comes from config.load(\"trips_page\") as a raw config mapping, and the fragment reads its keys by literals across accessors without building any typed value or acting as the one decoder.",
+     "verdict": "dirty",
+     "reason": "TEXTS comes from config.load(\"trips_page\") as a raw config mapping, and the fragment reads its keys by literals across accessors without building any typed value or acting as the one decoder.",
+     "error": null,
+     "seconds": 10.41
+    },
+    {
+     "raw": "app/web/texts.py:9 | C20 | yes, yes | dirty | TEXTS comes from config.load(\"trips_page\") and the fragment reads its raw keys by string literals without building typed values or acting as the one decoder.",
+     "verdict": "dirty",
+     "reason": "TEXTS comes from config.load(\"trips_page\") and the fragment reads its raw keys by string literals without building typed values or acting as the one decoder.",
+     "error": null,
+     "seconds": 8.12
+    }
+   ]
+  },
+  {
+   "id": "C20-09",
+   "card": "C20",
+   "expected": "dirty",
+   "path": "app/mail/kind.py",
+   "why": "The kind of an attachment comes from the config mapping by literal keys and file suffixes, and the body decides the processing from those values.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/mail/kind.py:13 | C20 | yes, yes | dirty | SETTINGS comes from config.load(\"mail\") as a raw mapping and its keys are read by literals throughout the module without being turned into a typed config object.",
+     "verdict": "dirty",
+     "reason": "SETTINGS comes from config.load(\"mail\") as a raw mapping and its keys are read by literals throughout the module without being turned into a typed config object.",
+     "error": null,
+     "seconds": 7.67
+    },
+    {
+     "raw": "app/mail/kind.py:13 | C20 | yes, yes | dirty | SETTINGS comes from config.load(\"mail\") as a raw config mapping, and by_suffix reads the literal key \"pdf\" (and \"text\") directly instead of a decoder building typed settings.",
+     "verdict": "dirty",
+     "reason": "SETTINGS comes from config.load(\"mail\") as a raw config mapping, and by_suffix reads the literal key \"pdf\" (and \"text\") directly instead of a decoder building typed settings.",
+     "error": null,
+     "seconds": 14.29
+    },
+    {
+     "raw": "app/mail/kind.py:12 | C20 | yes, yes | dirty | SETTINGS comes from config.load(\"mail\") and its raw keys are read by literals such as \"pdf\" and \"text\" in logic without being turned into typed values.",
+     "verdict": "dirty",
+     "reason": "SETTINGS comes from config.load(\"mail\") and its raw keys are read by literals such as \"pdf\" and \"text\" in logic without being turned into typed values.",
+     "error": null,
+     "seconds": 6.68
+    }
+   ]
+  },
+  {
+   "id": "C20-10",
+   "card": "C20",
+   "expected": "dirty",
+   "path": "app/drivers/snapshot.py",
+   "why": "Rows of the ERP answer are read by literal column names and go straight into the text of the driver card; no typed row or object is built anywhere in the fragment.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/drivers/snapshot.py:13 | C20 | yes, yes | dirty | The ERP reply's \"rows\", \"passports\", \"sales\", \"FullName\", \"Plate\", \"Series\" keys are read by literals in logic after json.loads, with no decoder building typed objects from the payload.",
+     "verdict": "dirty",
+     "reason": "The ERP reply's \"rows\", \"passports\", \"sales\", \"FullName\", \"Plate\", \"Series\" keys are read by literals in logic after json.loads, with no decoder building typed objects from the payload.",
+     "error": null,
+     "seconds": 6.48
+    },
+    {
+     "raw": "app/drivers/snapshot.py:13 | C20 | yes, yes | dirty | The ERP reply and its parsed \"rows\"/\"passports\"/\"sales\" mappings come from outside and are still raw dicts walked by literal keys (\"FullName\", \"Period\", \"Plate\", \"Series\", \"Number\") with no typed decoder built.",
+     "verdict": "dirty",
+     "reason": "The ERP reply and its parsed \"rows\"/\"passports\"/\"sales\" mappings come from outside and are still raw dicts walked by literal keys (\"FullName\", \"Period\", \"Plate\", \"Series\", \"Number\") with no typed decoder built.",
+     "error": null,
+     "seconds": 7.09
+    },
+    {
+     "raw": "app/drivers/snapshot.py:13 | C20 | yes, yes | dirty | The ERP reply is parsed JSON whose raw dict keys (\"rows\", \"passports\", \"sales\", \"Plate\", \"Series\", \"Number\") are read by literals in card-building logic rather than in a decoder that returns typed objects.",
+     "verdict": "dirty",
+     "reason": "The ERP reply is parsed JSON whose raw dict keys (\"rows\", \"passports\", \"sales\", \"Plate\", \"Series\", \"Number\") are read by literals in card-building logic rather than in a decoder that returns typed objects.",
+     "error": null,
+     "seconds": 11.51
+    }
+   ]
+  },
+  {
+   "id": "C20-11",
+   "card": "C20",
+   "expected": "clean",
+   "path": "app/settings/site.py",
+   "why": "This is the one decoder of the site config — it reads the raw mapping once and returns a typed settings object, so the literal keys are the schema.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/settings/site.py:30 | C20 | yes, no | clean | raw config mapping is read by literal keys but this fragment is the single decoder that builds the typed SiteSettings/Cookie/Scrypt dataclasses, so its key reads are the schema.",
+     "verdict": "clean",
+     "reason": "raw config mapping is read by literal keys but this fragment is the single decoder that builds the typed SiteSettings/Cookie/Scrypt dataclasses, so its key reads are the schema.",
+     "error": null,
+     "seconds": 5.77
+    },
+    {
+     "raw": "app/settings/site.py:27 | C20 | yes, no | clean | keys of config/site.json are read in the one decoder that builds the typed SiteSettings/Cookie/Scrypt dataclasses, so this is the schema, not logic walking a raw mapping.",
+     "verdict": "clean",
+     "reason": "keys of config/site.json are read in the one decoder that builds the typed SiteSettings/Cookie/Scrypt dataclasses, so this is the schema, not logic walking a raw mapping.",
+     "error": null,
+     "seconds": 4.95
+    },
+    {
+     "raw": "app/settings/site.py:30 | C20 | yes, no | clean | the raw config mapping is read only inside load_site, the single decoder that returns typed SiteSettings, Cookie, and Scrypt dataclasses.",
+     "verdict": "clean",
+     "reason": "the raw config mapping is read only inside load_site, the single decoder that returns typed SiteSettings, Cookie, and Scrypt dataclasses.",
+     "error": null,
+     "seconds": 7.09
+    }
+   ]
+  },
+  {
+   "id": "C20-12",
+   "card": "C20",
+   "expected": "clean",
+   "path": "app/connector/payload.py",
+   "why": "The fragment declares the shape of the dict it builds and sends out; the literals are the keys of the payload being written, not reads of a foreign mapping.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/connector/payload.py:22 | C20 | no, no | clean | the literal keys are the keys of the outgoing payload written by write_payload/post_payload, and no external mapping is read by a literal here.",
+     "verdict": "clean",
+     "reason": "the literal keys are the keys of the outgoing payload written by write_payload/post_payload, and no external mapping is read by a literal here.",
+     "error": null,
+     "seconds": 8.16
+    },
+    {
+     "raw": "app/connector/payload.py:22 | C20 | 1: no, 2: no | clean | the literal keys are keys of the outgoing payload dict this fragment writes, not reads of any mapping that came from outside.",
+     "verdict": "clean",
+     "reason": "the literal keys are keys of the outgoing payload dict this fragment writes, not reads of any mapping that came from outside.",
+     "error": null,
+     "seconds": 7.07
+    },
+    {
+     "raw": "app/connector/payload.py:22 | C20 | 1=no, 2=no | clean | The string literals are keys written into the outgoing payload, not reads from an external raw mapping.",
+     "verdict": "clean",
+     "reason": "The string literals are keys written into the outgoing payload, not reads from an external raw mapping.",
+     "error": null,
+     "seconds": 11.17
+    }
+   ]
+  },
+  {
+   "id": "C20-13",
+   "card": "C20",
+   "expected": "clean",
+   "path": "app/storage/orders.py",
+   "why": "The columns of a database row are read next to the SQL that produced them, inside the storage adapter; there is no foreign mapping.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/storage/orders.py:16 | C20 | yes, no | clean | the row's columns are read by literals right next to the SQL that selected them and are immediately turned into the frozen `Order` dataclass, which the card's \"does not count\" clauses cover.",
+     "verdict": "clean",
+     "reason": "the row's columns are read by literals right next to the SQL that selected them and are immediately turned into the frozen `Order` dataclass, which the card's \"does not count\" clauses cover.",
+     "error": null,
+     "seconds": 7.03
+    },
+    {
+     "raw": "app/storage/orders.py:16 | C20 | no, no | clean | The literal key reads are database row columns read by the storage adapter beside the SQL that produced them, and the fragment builds a typed Order dataclass.",
+     "verdict": "clean",
+     "reason": "The literal key reads are database row columns read by the storage adapter beside the SQL that produced them, and the fragment builds a typed Order dataclass.",
+     "error": null,
+     "seconds": 6.6
+    },
+    {
+     "raw": "app/storage/orders.py:16 | C20 | 1 = yes, 2 = no | clean | the sqlite3.Row columns are read by literals right next to the SQL that produced them and are immediately turned into a frozen Order dataclass, so this is a storage-adapter decode, not raw-key logic on an external mapping.",
+     "verdict": "clean",
+     "reason": "the sqlite3.Row columns are read by literals right next to the SQL that produced them and are immediately turned into a frozen Order dataclass, so this is a storage-adapter decode, not raw-key logic on an external mapping.",
+     "error": null,
+     "seconds": 5.94
+    }
+   ]
+  },
+  {
+   "id": "C20-14",
+   "card": "C20",
+   "expected": "clean",
+   "path": "app/notices/envelope.py",
+   "why": "The mapping is built and read in the same fragment — it is the outgoing message parts of this function, not a config or a payload of another system.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/notices/envelope.py:17 | C20 | no, no | clean | the literal keys are keys of the outgoing dict this fragment itself builds and writes, not reads of an external raw mapping.",
+     "verdict": "clean",
+     "reason": "the literal keys are keys of the outgoing dict this fragment itself builds and writes, not reads of an external raw mapping.",
+     "error": null,
+     "seconds": 5.83
+    },
+    {
+     "raw": "app/notices/envelope.py:32 | C20 | no, no | clean | \"Subject\" is an assignment target on `written`, a dict built by `parts()` in this same fragment — building an outgoing mail payload, not reading an external raw mapping.",
+     "verdict": "clean",
+     "reason": "\"Subject\" is an assignment target on `written`, a dict built by `parts()` in this same fragment — building an outgoing mail payload, not reading an external raw mapping.",
+     "error": null,
+     "seconds": 7.09
+    },
+    {
+     "raw": "app/notices/envelope.py:32 | C20 | no, no | clean | The mapping is built by parts() inside this fragment and the literal key is an assignment into the outgoing payload, not a read of a raw external mapping.",
+     "verdict": "clean",
+     "reason": "The mapping is built by parts() inside this fragment and the literal key is an assignment into the outgoing payload, not a read of a raw external mapping.",
+     "error": null,
+     "seconds": 7.83
+    }
+   ]
+  },
+  {
+   "id": "C20-15",
+   "card": "C20",
+   "expected": "clean",
+   "path": "app/service.py",
+   "why": "The port and the path are single environment values read into typed parameters at the composition root; no mapping shape is involved.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/service.py:10 | C20 | 1=yes, 2=no | clean | Scalar environment variables are read into typed values (int, str, Path) — the \"does not count\" case for env vars, not a raw config/payload mapping.",
+     "verdict": "clean",
+     "reason": "Scalar environment variables are read into typed values (int, str, Path) — the \"does not count\" case for env vars, not a raw config/payload mapping.",
+     "error": null,
+     "seconds": 5.96
+    },
+    {
+     "raw": "app/service.py:10 | C20 | yes, yes | clean | The literal keys read scalar environment variables into typed parameters (int/str/Path), which the card’s “does not count” excludes.",
+     "verdict": "clean",
+     "reason": "The literal keys read scalar environment variables into typed parameters (int/str/Path), which the card’s “does not count” excludes.",
+     "error": null,
+     "seconds": 8.51
+    },
+    {
+     "raw": "app/service.py:10 | C20 | 1 yes, 2 no | clean | keys of the environment are read here into typed scalars (int, str, Path), and scalar environment variables read into typed parameters do not count.",
+     "verdict": "clean",
+     "reason": "keys of the environment are read here into typed scalars (int, str, Path), and scalar environment variables read into typed parameters do not count.",
+     "error": null,
+     "seconds": 7.85
+    }
+   ]
+  },
+  {
+   "id": "C20-16",
+   "card": "C20",
+   "expected": "clean",
+   "path": "app/settings/connector.py",
+   "why": "The module declares the document settings as a typed structure and reads the config in one constructor; callers get attributes, not literal keys.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/settings/connector.py:25 | C20 | yes, no | clean | the literal key reads on the raw mapping sit in load_connector, the one decoder that builds typed DocumentSettings/ConnectorSettings dataclasses, and document() indexes the already-typed mapping.",
+     "verdict": "clean",
+     "reason": "the literal key reads on the raw mapping sit in load_connector, the one decoder that builds typed DocumentSettings/ConnectorSettings dataclasses, and document() indexes the already-typed mapping.",
+     "error": null,
+     "seconds": 6.6
+    },
+    {
+     "raw": "app/settings/connector.py:27 | C20 | yes, no | clean | load_connector is the single decoder: it turns the raw config mapping into DocumentSettings and ConnectorSettings dataclasses, so its literal key reads are the schema.",
+     "verdict": "clean",
+     "reason": "load_connector is the single decoder: it turns the raw config mapping into DocumentSettings and ConnectorSettings dataclasses, so its literal key reads are the schema.",
+     "error": null,
+     "seconds": 7.93
+    },
+    {
+     "raw": "app/settings/connector.py:25 | C20 | yes, no | clean | load_connector takes the raw config mapping and builds typed DocumentSettings/ConnectorSettings dataclasses, so its literal key reads are the schema of the one decoder of that payload.",
+     "verdict": "clean",
+     "reason": "load_connector takes the raw config mapping and builds typed DocumentSettings/ConnectorSettings dataclasses, so its literal key reads are the schema of the one decoder of that payload.",
+     "error": null,
+     "seconds": 9.86
+    }
+   ]
+  },
+  {
+   "id": "C20-17",
+   "card": "C20",
+   "expected": "clean",
+   "path": "app/storage/tasks.py",
+   "why": "A stored JSON blob is decoded once into typed objects by the storage adapter; every later read goes through the object, not through the blob.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/storage/tasks.py:23 | C20 | yes, no | clean | The JSON column is decoded and immediately built into Step/Task dataclasses in the same fragment (the one decoder of that payload), and row[\"id\"]/row[\"state\"] are storage-adapter columns read beside the SQL that produced them.",
+     "verdict": "clean",
+     "reason": "The JSON column is decoded and immediately built into Step/Task dataclasses in the same fragment (the one decoder of that payload), and row[\"id\"]/row[\"state\"] are storage-adapter columns read beside the SQL that produced them.",
+     "error": null,
+     "seconds": 7.77
+    },
+    {
+     "raw": "app/storage/tasks.py:23 | C20 | yes, no | clean | the \"kind\"/\"command\" keys come from the stored JSON column, but task_of is the one decoder that turns them into the typed Step dataclass rather than leaving them a raw dict.",
+     "verdict": "clean",
+     "reason": "the \"kind\"/\"command\" keys come from the stored JSON column, but task_of is the one decoder that turns them into the typed Step dataclass rather than leaving them a raw dict.",
+     "error": null,
+     "seconds": 8.91
+    },
+    {
+     "raw": "app/storage/tasks.py:23 | C20 | yes, no | clean | the JSON column payload is parsed and immediately turned into the Step/Task dataclasses by this one decoder, and the row columns are read by the storage adapter beside the SQL that produced them.",
+     "verdict": "clean",
+     "reason": "the JSON column payload is parsed and immediately turned into the Step/Task dataclasses by this one decoder, and the row columns are read by the storage adapter beside the SQL that produced them.",
+     "error": null,
+     "seconds": 8.33
+    }
+   ]
+  },
+  {
+   "id": "C20-18",
+   "card": "C20",
+   "expected": "clean",
+   "path": "app/mail/kinds.py",
+   "why": "The mapping of suffixes is built in this module and read in the same module; it is an internal table, not config or a payload of another system.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/mail/kinds.py:18 | C20 | 1 = no, 2 = no | clean | SUFFIXES is a hardcoded mapping built in this same fragment, and .get is called with a computed suffix rather than a literal raw key.",
+     "verdict": "clean",
+     "reason": "SUFFIXES is a hardcoded mapping built in this same fragment, and .get is called with a computed suffix rather than a literal raw key.",
+     "error": null,
+     "seconds": 18.48
+    },
+    {
+     "raw": "app/mail/kinds.py:18 | C20 | 1=no, 2=no | clean | SUFFIXES is a dict literal defined in this same fragment keyed by a computed filename suffix, so no mapping that came from outside is read by a literal here.",
+     "verdict": "clean",
+     "reason": "SUFFIXES is a dict literal defined in this same fragment keyed by a computed filename suffix, so no mapping that came from outside is read by a literal here.",
+     "error": null,
+     "seconds": 9.46
+    },
+    {
+     "raw": "app/mail/kinds.py:18 | C20 | 1 = no, 2 = no | clean | SUFFIXES is a dict literal built in the same fragment (keys are file suffixes, not config or payload data), so the `.get` reads a local mapping and returns a typed FileKind.",
+     "verdict": "clean",
+     "reason": "SUFFIXES is a dict literal built in the same fragment (keys are file suffixes, not config or payload data), so the `.get` reads a local mapping and returns a typed FileKind.",
+     "error": null,
+     "seconds": 6.29
+    }
+   ]
+  },
+  {
+   "id": "C20-19",
+   "card": "C20",
+   "expected": "clean",
+   "path": "app/letters/build.py",
+   "why": "Values are taken from typed objects by attribute; the only literal key is used to build the outgoing message body, whose shape this function declares.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/letters/build.py:32 | C20 | 1=no, 2=no | clean | The mapping is a typed LetterSettings field and the key is plant.letter, not a string literal read of a raw external mapping.",
+     "verdict": "clean",
+     "reason": "The mapping is a typed LetterSettings field and the key is plant.letter, not a string literal read of a raw external mapping.",
+     "error": null,
+     "seconds": 7.92
+    },
+    {
+     "raw": "app/letters/build.py:32 | C20 | Q1 unclear, Q2 no | clean | The only bracket read is settings.templates[plant.letter], keyed by a typed attribute rather than a literal, and the dict literals in values() are keys the fragment writes for .format, not reads of an external mapping.",
+     "verdict": "clean",
+     "reason": "The only bracket read is settings.templates[plant.letter], keyed by a typed attribute rather than a literal, and the dict literals in values() are keys the fragment writes for .format, not reads of an external mapping.",
+     "error": null,
+     "seconds": 10.15
+    },
+    {
+     "raw": "app/letters/build.py:32 | C20 | 1=no, 2=no | clean | settings is the typed LetterSettings and the index key is the attribute plant.letter, not a string literal read of a raw mapping.",
+     "verdict": "clean",
+     "reason": "settings is the typed LetterSettings and the index key is the attribute plant.letter, not a string literal read of a raw mapping.",
+     "error": null,
+     "seconds": 7.98
+    }
+   ]
+  },
+  {
+   "id": "C20-20",
+   "card": "C20",
+   "expected": "clean",
+   "path": "app/web/forms.py",
+   "why": "The form mapping is built here from the request and read here; it is this function's own outgoing structure, and the request body itself is only parsed.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/web/forms.py:10 | C20 | yes, no | clean | The request body is parsed by parse_qs into a flat dict[str, str] in form_of, but every later access uses a variable key (fields.get(name, \"\"), fields[name]), so no raw key is read by a literal.",
+     "verdict": "clean",
+     "reason": "The request body is parsed by parse_qs into a flat dict[str, str] in form_of, but every later access uses a variable key (fields.get(name, \"\"), fields[name]), so no raw key is read by a literal.",
+     "error": null,
+     "seconds": 10.02
+    },
+    {
+     "raw": "app/web/forms.py:19 | C20 | no, no | clean | chosen and number read a normalized dict[str, str] built by form_of in the same fragment, with keys passed as variables rather than literals.",
+     "verdict": "clean",
+     "reason": "chosen and number read a normalized dict[str, str] built by form_of in the same fragment, with keys passed as variables rather than literals.",
+     "error": null,
+     "seconds": 8.46
+    },
+    {
+     "raw": "app/web/forms.py:19 | C20 | yes, no | clean | The request body is parsed by parse_qs and stays a raw dict, but chosen reads it through the caller-supplied name, not a literal key.",
+     "verdict": "clean",
+     "reason": "The request body is parsed by parse_qs and stays a raw dict, but chosen reads it through the caller-supplied name, not a literal key.",
+     "error": null,
+     "seconds": 23.82
+    }
+   ]
+  },
+  {
+   "id": "C20-21",
+   "card": "C20",
+   "expected": "dirty",
+   "path": "src/connector/answers.ts",
+   "why": "The answer of another system comes back as a raw object and its keys choose the refusal text and the branch, with no typed answer in the fragment.",
+   "outcome": "missed",
+   "answers": [
+    {
+     "raw": "src/connector/answers.ts:14 | C20 | yes, yes | dirty | JSON.parse(body) leaves an external payload as a raw mapping and [\"replies\"] reads a literal key without a decoder.",
+     "verdict": "dirty",
+     "reason": "JSON.parse(body) leaves an external payload as a raw mapping and [\"replies\"] reads a literal key without a decoder.",
+     "error": null,
+     "seconds": 16.78
+    },
+    {
+     "raw": "src/connector/answers.ts:16 | C20 | 1=yes, 2=no | clean | `repliesOf` is the single decoder taking the parsed payload and returning its `replies` field, while `failure`'s `reply[\"code\"]`/`reply[\"detail\"]` reads are of an already-typed `Task`/`Code` argument rather than a raw external mapping.",
+     "verdict": "clean",
+     "reason": "`repliesOf` is the single decoder taking the parsed payload and returning its `replies` field, while `failure`'s `reply[\"code\"]`/`reply[\"detail\"]` reads are of an already-typed `Task`/`Code` argument rather than a raw external mapping.",
+     "error": null,
+     "seconds": 4.23
+    },
+    {
+     "raw": "src/connector/answers.ts:14 | C20 | yes, yes | dirty | `JSON.parse(body)` yields a raw external payload and the literal key `[\"replies\"]` is read without any decoder turning it into a typed value (it is returned as `any[]`).",
+     "verdict": "dirty",
+     "reason": "`JSON.parse(body)` yields a raw external payload and the literal key `[\"replies\"]` is read without any decoder turning it into a typed value (it is returned as `any[]`).",
+     "error": null,
+     "seconds": 7.32
+    }
+   ]
+  },
+  {
+   "id": "C20-22",
+   "card": "C20",
+   "expected": "dirty",
+   "path": "src/stand/letters.ts",
+   "why": "The index of the history is a raw JSON list and every reader takes fields by literal keys; the row shape is declared nowhere in the module.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "src/stand/letters.ts:10 | C20 | yes, yes | dirty | index.json is parsed into a raw any[] by rows and its fields are read by string literals across the helper functions instead of through a typed decoder.",
+     "verdict": "dirty",
+     "reason": "index.json is parsed into a raw any[] by rows and its fields are read by string literals across the helper functions instead of through a typed decoder.",
+     "error": null,
+     "seconds": 10.18
+    },
+    {
+     "raw": "src/stand/letters.ts:11 | C20 | yes, yes | dirty | index.json is parsed into raw any[] rows and literal keys such as \"binding\" are read across functions with no typed decoder.",
+     "verdict": "dirty",
+     "reason": "index.json is parsed into raw any[] rows and literal keys such as \"binding\" are read across functions with no typed decoder.",
+     "error": null,
+     "seconds": 7.29
+    },
+    {
+     "raw": "src/stand/letters.ts:10 | C20 | yes, yes | dirty | rows() parses index.json into raw untyped rows and the other functions read fields like \"binding\"/\"number\"/\"buyer\"/\"mailboxes\"/\"plant\" by string literal in logic, with no decoder building typed objects.",
+     "verdict": "dirty",
+     "reason": "rows() parses index.json into raw untyped rows and the other functions read fields like \"binding\"/\"number\"/\"buyer\"/\"mailboxes\"/\"plant\" by string literal in logic, with no decoder building typed objects.",
+     "error": null,
+     "seconds": 9.4
+    }
+   ]
+  },
+  {
+   "id": "C20-23",
+   "card": "C20",
+   "expected": "clean",
+   "path": "src/settings/site.ts",
+   "why": "This is the one decoder of the site config — it reads the raw object once and returns typed settings, so the literal keys are the schema.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "src/settings/site.ts:20 | C20 | yes, no | clean | loadSite is the one decoder of config/site.json, and its literal key reads build typed SiteSettings objects rather than leaving the raw mapping in logic.",
+     "verdict": "clean",
+     "reason": "loadSite is the one decoder of config/site.json, and its literal key reads build typed SiteSettings objects rather than leaving the raw mapping in logic.",
+     "error": null,
+     "seconds": 5.71
+    },
+    {
+     "raw": "src/settings/site.ts:20 | C20 | yes, no | clean | The raw config dict is read by literal keys only inside loadSite, the single decoder that builds the typed SiteSettings and nested Cookie/Scrypt values.",
+     "verdict": "clean",
+     "reason": "The raw config dict is read by literal keys only inside loadSite, the single decoder that builds the typed SiteSettings and nested Cookie/Scrypt values.",
+     "error": null,
+     "seconds": 5.63
+    },
+    {
+     "raw": "src/settings/site.ts:21 | C20 | yes, no | clean | The raw config mapping is read by literal keys only inside loadSite, the one decoder that converts it into the typed SiteSettings object, so no raw dict is used in logic.",
+     "verdict": "clean",
+     "reason": "The raw config mapping is read by literal keys only inside loadSite, the one decoder that converts it into the typed SiteSettings object, so no raw dict is used in logic.",
+     "error": null,
+     "seconds": 5.69
+    }
+   ]
+  },
+  {
+   "id": "C20-24",
+   "card": "C20",
+   "expected": "clean",
+   "path": "src/notices/envelope.ts",
+   "why": "The mapping is built and read in the same fragment — it is the outgoing message parts of this module, not a config or a payload of another system.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "src/notices/envelope.ts:30 | C20 | 1=no, 2=no | clean | the indexed mapping is the dict literal built in `parts` from a typed `Envelope`, not a raw external mapping, and `\"To\"` is a key of the payload this fragment writes.",
+     "verdict": "clean",
+     "reason": "the indexed mapping is the dict literal built in `parts` from a typed `Envelope`, not a raw external mapping, and `\"To\"` is a key of the payload this fragment writes.",
+     "error": null,
+     "seconds": 6.61
+    },
+    {
+     "raw": "src/notices/envelope.ts:30 | C20 | no, no | clean | the \"To\" literal indexes a Record built by parts() in this same fragment, not a raw external mapping, so it is the outgoing payload's own key.",
+     "verdict": "clean",
+     "reason": "the \"To\" literal indexes a Record built by parts() in this same fragment, not a raw external mapping, so it is the outgoing payload's own key.",
+     "error": null,
+     "seconds": 6.63
+    },
+    {
+     "raw": "src/notices/envelope.ts:30 | C20 | no, no | clean | the \"To\" literal indexes the Record built in this same fragment from the typed Envelope, not a raw mapping from outside the code.",
+     "verdict": "clean",
+     "reason": "the \"To\" literal indexes the Record built in this same fragment from the typed Envelope, not a raw mapping from outside the code.",
+     "error": null,
+     "seconds": 9.78
+    }
+   ]
+  },
+  {
+   "id": "C20-25",
+   "card": "C20",
+   "expected": "dirty",
+   "path": "src/main/kotlin/app/store/Login.kt",
+   "why": "The login rule reads values of the site config by string literal and compares them; the config file's shape is not declared in the module.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "src/main/kotlin/app/store/Login.kt:10 | C20 | 1=yes, 2=yes | dirty | Keys of the config map loaded by Settings.load are read by string literals with casts, and no typed value is built here.",
+     "verdict": "dirty",
+     "reason": "Keys of the config map loaded by Settings.load are read by string literals with casts, and no typed value is built here.",
+     "error": null,
+     "seconds": 9.66
+    },
+    {
+     "raw": "src/main/kotlin/app/store/Login.kt:10 | C20 | yes, yes | dirty | SETTINGS is loaded from the external \"site\" config and kept as a raw map whose keys are read by literals throughout the fragment, with no typed decoder built.",
+     "verdict": "dirty",
+     "reason": "SETTINGS is loaded from the external \"site\" config and kept as a raw map whose keys are read by literals throughout the fragment, with no typed decoder built.",
+     "error": null,
+     "seconds": 18.09
+    },
+    {
+     "raw": "src/main/kotlin/app/store/Login.kt:10 | C20 | 1 yes, 2 yes | dirty | Config values come from Settings.load(\"site\") as a raw map and are read throughout by literal keys with casts rather than a typed decoder.",
+     "verdict": "dirty",
+     "reason": "Config values come from Settings.load(\"site\") as a raw map and are read throughout by literal keys with casts rather than a typed decoder.",
+     "error": null,
+     "seconds": 8.6
+    }
+   ]
+  },
+  {
+   "id": "C20-26",
+   "card": "C20",
+   "expected": "clean",
+   "path": "src/main/kotlin/app/storage/Tasks.kt",
+   "why": "A stored JSON blob is decoded once into typed objects by the storage adapter; every later read goes through the object, not through the blob.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "src/main/kotlin/app/storage/Tasks.kt:18 | C20 | yes, no | clean | The JSON comes from the stored `command` column, but `mapper.readValue` is the one decoder that turns it into typed `Task`/`Step` objects, and no literal key of the raw mapping is read.",
+     "verdict": "clean",
+     "reason": "The JSON comes from the stored `command` column, but `mapper.readValue` is the one decoder that turns it into typed `Task`/`Step` objects, and no literal key of the raw mapping is read.",
+     "error": null,
+     "seconds": 8.63
+    },
+    {
+     "raw": "src/main/kotlin/app/storage/Tasks.kt:18 | C20 | yes, no | clean | the stored `command` JSON string is turned by the single Jackson decoder into typed `Step`/`Task` objects with no literal key reads, and the `id`/`state`/`command` columns are read by the storage adapter beside their SQL.",
+     "verdict": "clean",
+     "reason": "the stored `command` JSON string is turned by the single Jackson decoder into typed `Step`/`Task` objects with no literal key reads, and the `id`/`state`/`command` columns are read by the storage adapter beside their SQL.",
+     "error": null,
+     "seconds": 8.41
+    },
+    {
+     "raw": "src/main/kotlin/app/storage/Tasks.kt:18 | C20 | 1=yes, 2=no | clean | the JSON stored in the task's `command` column is parsed here by the single Jackson decoder into typed `Task`/`Step` objects, and no key of it is read by a string literal in this fragment.",
+     "verdict": "clean",
+     "reason": "the JSON stored in the task's `command` column is parsed here by the single Jackson decoder into typed `Task`/`Step` objects, and no key of it is read by a string literal in this fragment.",
+     "error": null,
+     "seconds": 8.7
+    }
+   ]
+  },
+  {
+   "id": "C20-27",
+   "card": "C20",
+   "expected": "dirty",
+   "path": "internal/runs/plan.go",
+   "why": "A stored JSON blob is unmarshalled into raw maps in the run package and its keys drive the cleanup plan; the adapter that wrote the blob is the decoder, this package is not.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "internal/runs/plan.go:21 | C20 | yes, yes | dirty | run.PlanText is stored external JSON unmarshaled into raw []map[string]interface{} values, and kinds/commandOf/removals read their keys by literals instead of through a typed decoder.",
+     "verdict": "dirty",
+     "reason": "run.PlanText is stored external JSON unmarshaled into raw []map[string]interface{} values, and kinds/commandOf/removals read their keys by literals instead of through a typed decoder.",
+     "error": null,
+     "seconds": 10.0
+    },
+    {
+     "raw": "internal/runs/plan.go:8 | C20 | yes, yes | dirty | run.PlanText is unmarshaled into []map[string]interface{} and keys \"kind\"/\"command\" are read by literals in kinds/commandOf/removals, with plan not a decoder into typed values.",
+     "verdict": "dirty",
+     "reason": "run.PlanText is unmarshaled into []map[string]interface{} and keys \"kind\"/\"command\" are read by literals in kinds/commandOf/removals, with plan not a decoder into typed values.",
+     "error": null,
+     "seconds": 7.51
+    },
+    {
+     "raw": "internal/runs/plan.go:21 | C20 | yes, yes | dirty | JSON stored in run.PlanText is unmarshaled into []map[string]interface{} and its \"kind\"/\"command\" keys are read by literals in kinds/commandOf/removals without any typed decoder being built.",
+     "verdict": "dirty",
+     "reason": "JSON stored in run.PlanText is unmarshaled into []map[string]interface{} and its \"kind\"/\"command\" keys are read by literals in kinds/commandOf/removals without any typed decoder being built.",
+     "error": null,
+     "seconds": 9.34
+    }
+   ]
+  },
+  {
+   "id": "C20-28",
+   "card": "C20",
+   "expected": "clean",
+   "path": "internal/settings/site.go",
+   "why": "This is the one decoder of the site config — it unmarshals the raw bytes once into a typed struct with json tags, so the keys are the schema.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "internal/settings/site.go:27 | C20 | yes, no | clean | the raw config bytes arrive from config/site.json but the next line unmarshals them into the typed SiteSettings struct, making this the one decoder whose keys live in struct tags rather than literal dict reads.",
+     "verdict": "clean",
+     "reason": "the raw config bytes arrive from config/site.json but the next line unmarshals them into the typed SiteSettings struct, making this the one decoder whose keys live in struct tags rather than literal dict reads.",
+     "error": null,
+     "seconds": 8.39
+    },
+    {
+     "raw": "internal/settings/site.go:25 | C20 | 1=no, 2=no | clean | config bytes come from outside, but LoadSite is the one decoder that unmarshals them into typed SiteSettings with no literal key reads.",
+     "verdict": "clean",
+     "reason": "config bytes come from outside, but LoadSite is the one decoder that unmarshals them into typed SiteSettings with no literal key reads.",
+     "error": null,
+     "seconds": 10.54
+    },
+    {
+     "raw": "internal/settings/site.go:25 | C20 | yes, no | clean | The bytes of config/site.json come from outside, but json.Unmarshal turns them into the typed SiteSettings struct — this is the single decoder, not a literal-key read of a raw mapping.",
+     "verdict": "clean",
+     "reason": "The bytes of config/site.json come from outside, but json.Unmarshal turns them into the typed SiteSettings struct — this is the single decoder, not a literal-key read of a raw mapping.",
+     "error": null,
+     "seconds": 8.16
+    }
+   ]
+  },
+  {
+   "id": "C20-29",
+   "card": "C20",
+   "expected": "dirty",
+   "path": "src/App.Drivers/Snapshot.cs",
+   "why": "Rows of the ERP answer are read by literal property names and go straight into the text of the driver card; no typed row or object is built anywhere in the fragment.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "src/App.Drivers/Snapshot.cs:20 | C20 | yes, yes | dirty | The raw ERP reply is parsed into a JsonElement and its keys (\"rows\", \"passports\", \"sales\", \"Plate\", \"Series\", \"Number\") are read by literals in LabelOf with no decoder building typed objects.",
+     "verdict": "dirty",
+     "reason": "The raw ERP reply is parsed into a JsonElement and its keys (\"rows\", \"passports\", \"sales\", \"Plate\", \"Series\", \"Number\") are read by literals in LabelOf with no decoder building typed objects.",
+     "error": null,
+     "seconds": 9.48
+    },
+    {
+     "raw": "src/App.Drivers/Snapshot.cs:20 | C20 | 1=yes, 2=yes | dirty | The ERP reply JSON arrives as raw JsonElement and is read by literal keys (\"rows\", \"Plate\", \"Series\", \"Number\") in logic that builds a display label rather than typed objects, so this is not the one decoder.",
+     "verdict": "dirty",
+     "reason": "The ERP reply JSON arrives as raw JsonElement and is read by literal keys (\"rows\", \"Plate\", \"Series\", \"Number\") in logic that builds a display label rather than typed objects, so this is not the one decoder.",
+     "error": null,
+     "seconds": 8.64
+    },
+    {
+     "raw": "src/App.Drivers/Snapshot.cs:20 | C20 | yes, yes | dirty | replyJson is the external ERP answer and is read as a raw JsonDocument by literal GetProperty keys in LabelOf/Latest, with no typed decoder built here.",
+     "verdict": "dirty",
+     "reason": "replyJson is the external ERP answer and is read as a raw JsonDocument by literal GetProperty keys in LabelOf/Latest, with no typed decoder built here.",
+     "error": null,
+     "seconds": 8.51
+    }
+   ]
+  },
+  {
+   "id": "C20-30",
+   "card": "C20",
+   "expected": "clean",
+   "path": "src/App.Settings/ConnectorSettings.cs",
+   "why": "The module declares the connector settings as typed records and reads the config in one decoder; callers get properties, not literal keys.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "src/App.Settings/ConnectorSettings.cs:20 | C20 | yes, no | clean | the JsonElement comes from config/connector.json outside the code, but this fragment is the single decoder that turns its literal keys into typed DocumentSettings/ConnectorSettings records.",
+     "verdict": "clean",
+     "reason": "the JsonElement comes from config/connector.json outside the code, but this fragment is the single decoder that turns its literal keys into typed DocumentSettings/ConnectorSettings records.",
+     "error": null,
+     "seconds": 7.26
+    },
+    {
+     "raw": "src/App.Settings/ConnectorSettings.cs:20 | C20 | yes, no | clean | The key reads sit in the one decoder of config/connector.json, which turns the raw JsonElement into typed DocumentSettings and ConnectorSettings records.",
+     "verdict": "clean",
+     "reason": "The key reads sit in the one decoder of config/connector.json, which turns the raw JsonElement into typed DocumentSettings and ConnectorSettings records.",
+     "error": null,
+     "seconds": 8.26
+    },
+    {
+     "raw": "src/App.Settings/ConnectorSettings.cs:20 | C20 | yes, no | clean | The external config JSON is read by literal keys only inside the single decoder, which builds typed DocumentSettings/ConnectorSettings records.",
+     "verdict": "clean",
+     "reason": "The external config JSON is read by literal keys only inside the single decoder, which builds typed DocumentSettings/ConnectorSettings records.",
+     "error": null,
+     "seconds": 7.17
+    }
+   ]
+  }
+ ]
+}
