@@ -33,14 +33,6 @@ file:line | C<number> | answers, comma separated | dirty / clean / unclear | one
 A dirty place in your own diff is fixed before the task is closed. A dirty
 place outside the diff is a line in the report, not a fix "while at it".
 
-**Which cards go to whom.** A weak model (cheap, without reasoning) gets the
-cards that passed the exam from the `exam/` directory with threshold 90/10; on
-11.11.2026 (DeepSeek flash) C1, C4, C7, C8, C14 and C15 were not passed, and C10
-passed but was mostly wrong on real code, so their candidates are checked by a
-strong model or a human. C29 (added 03.12.2026) is not measured yet and goes to a
-strong model until it passes the exam. A weak model's `dirty` is a candidate: a strong model
-reads it before it is reported.
-
 Signs that a machine looks for without reading, such as a new state field
 without a declaration or a set of values outside the declaring module, sit in
 the project's CI; here they appear only where a question to the code is needed.
@@ -57,6 +49,14 @@ pages compiled into `*.cshtml.cs`) are excluded from every search; a hit there
 is read in its source (`.cshtml`, `.razor`).
 
 ---
+
+**Which cards go to whom.** A weak model (cheap, without reasoning) gets the
+cards that passed the exam from the `exam/` directory with threshold 90/10; on
+11.11.2026 (DeepSeek flash) C1, C4, C7, C8, C14 and C15 were not passed, and C10
+passed but was mostly wrong on real code, so their candidates are checked by a
+strong model or a human. C29 (added 03.12.2026) is not measured yet and goes to a
+strong model until it passes the exam. A weak model's `dirty` is a candidate: a strong model
+reads it before it is reported.
 
 ## C1. State derived from an event log
 
@@ -381,11 +381,12 @@ from which derived class an object deserialized into, when the class has a
 method is the declaration. Path, URL, host and header parsing is noise.
 
 **Questions:**
-1. What does the branch do: does it decide **what the thing is** and how the
-   object is processed next (the kind of an object, the role of a column,
-   whether a variant is a service one, whether the text has a space, an order or
-   a refund), or does it only choose display text? If both sides of the branch
-   only return display text, the answer is "no".
+1. Does the branch decide how the object is processed next (the kind of an
+   object, the role of a column, whether a variant is a service one, an order or
+   a refund)? The test the fragment itself answers: does a value computed in
+   this branch reach anything that is not a string shown to the user — a stored
+   field, a next call, a refusal, a filter, a price, a route? If both arms only
+   produce strings for the interface, the answer is "no".
 2. Is the answer obtained from a label, text, prefix, unit, or the shape of a
    string, rather than from a kind field (`kind`, `type`, `role`, a flag)?
 3. Is a stored kind field present nearby, in the fragment or in the response
@@ -624,6 +625,16 @@ The same applies to `.js`/`.jsx` files and to vanilla JS that rebuilds the page
 after `fetch(…).then` (`.value =`, `innerHTML =`), and to conditions over the
 server object in server templates.
 
+**Kotlin:** Compose: a `remember { mutableStateOf(` named `status`/`phase`/
+`ready` that is set in `LaunchedEffect(` or by a `Handler.postDelayed(`, a
+`when` ladder of three or more branches over the server object; Android View:
+a view model property `Phase`/`IsReady` computed from several DTO fields,
+`System.currentTimeMillis() - dto.startedAt >` deciding an expiry.
+**Go:** html/template: a ladder of `{{if` over `eq .Status` that picks the
+screen, or a FuncMap helper (`expiredSince`, `*Needs*`) that computes a state
+for the template; a template that draws by one field of the server object is
+the clean case.
+
 **C#:** Blazor: a field `phase`, `status`, `isReady` in `@code` set in
 `OnAfterRenderAsync`/`OnParametersSetAsync`, by a `System.Threading.Timer`, or
 from `ProtectedLocalStorage`/`ILocalStorageService`; an `@if` ladder over the
@@ -669,6 +680,13 @@ writes values into a form or into the user's choice (`prefill`, `seed`,
 `apply*`, `onSuccess`, `.then(` with `set*`), while the user can change the
 same fields before the response.
 
+**Kotlin:** `lifecycleScope.launch {` that awaits a response and then writes
+into two-way bound fields (`binding.field.setText(`, a `mutableStateOf(` the
+form reads), with no gate in the fragment (`binding.isEnabled = false`, an
+`isLoading` check, `progressBar.isVisible`).
+**Go:** no signs — the card's race does not arise in a server-rendered
+template: the render happens after the response data is already complete.
+
 **C#:** Blazor: fields bound with `@bind` or an `EditForm` model filled after
 `await Http.GetFromJsonAsync` in `OnInitializedAsync`, while the form is already
 rendered; WPF, MAUI, Avalonia: an async command or `async void` handler that
@@ -706,7 +724,7 @@ request.
 creates them and who reads them; separately, `GET` handlers that contain
 `commit`, `add`, `update`, `insert`.
 
-**Routes:** Spring `@GetMapping`, Ktor `get("/…") {`, Go `r.GET(`, `r.Get(`,
+**Kotlin and Go (routes):** Spring `@GetMapping`, Ktor `get("/…") {`, Go `r.GET(`, `r.Get(`,
 `http.MethodGet`; Go often registers routes in `routes*.go` apart from the
 handlers. The write is usually one call away: list the service methods named
 `list`, `get`, `count` that contain `update`, `INSERT`, `Exec(`, `.Save(`,
@@ -752,59 +770,31 @@ def list_drafts(db):
     return [DraftOut.from_orm(d) for d in drafts]   # the structure is written by a background sync
 ```
 
-## C15. The reason for a refusal is lost on the way
+## C15. The refusal reaches the user without its code
 
 **Search:** in the frontend, error handlers (`catch`, `onError`, `isError`,
-`error &&`, `failed`) that show text to the user; in the frontend, "code →
-text" tables declared as `Record<string, …>` or a list of strings; on the
-server, `except Exception` / `except …:` with a refusal to the user
-(`HTTPException`, a failure field), a string instead of an object in `detail`.
-
-**Kotlin:** a helper that maps any throwable to one code (`catch (_:
-Exception)` setting a code, `runCatching … getOrElse { <literal> }`, an
-`@ExceptionHandler` with one code for many causes, names like `*Fault`,
-`legacy*OrNull`). **Go:** `http.Error(w, err.Error()`, `c.JSON(500,
-gin.H{"error": err.Error()})`, a function that returns one error text from every
-failure path. **Client:** besides `Record<string, …>`: `` t(`error.${code}`) `` over
-a message catalogue, `switch (code)`, `.code ===`; a server action that does
-`throw new Error(`…${await res.text()}`)`; `.catch(() => {})`,
-`.catch(() => null)`, a fetch helper whose `catch` returns a fallback value.
-Most projects wrap the response in their own helper (`respondError`,
-`renderError`, `writeJSONError`, `EitherRespond`): find it first and read its
-mapping, then search its callers. On the client, `err?.response?.data?.error?.message
-|| "<literal>"` shows the server text without the code.
-
-**C#:** server: `catch (Exception) { return BadRequest("…"); }`,
-`return Problem(ex.Message)`, `StatusCode(500, ex.Message)`,
-`Results.BadRequest("<text>")` (a string instead of a `ProblemDetails` with a
-code), an `IExceptionHandler` or `UseExceptionHandler` that maps every
-exception to one code, middleware `context.Response.WriteAsync(ex.Message)`,
-`ModelState.AddModelError("", "<text>")`, FluentValidation `.WithMessage(`
-without `.WithErrorCode(`, FluentResults/ErrorOr `Error.Failure("<text>")`
-without a code from a list. Client (Blazor, WPF, MAUI):
-`catch (HttpRequestException) { error = "<literal>"; }`,
-`ReadFromJsonAsync<ProblemDetails>()` that does not read the code extension,
-a `Dictionary<string, string>` of codes to texts, `switch (code)` over string
-literals instead of a generated enum. Make `switch` over the code enum
-exhaustive and turn CS8509 into an error: the compiler then checks that every
-code has a text.
+`error &&`, `failed`) that show text to the user without opening the response;
+`.catch(() => {})` style handlers that put one text for whatever arrived. On
+the server, `HTTPException`/`Problem(` with a string in `detail`, a handler
+that writes one text for any failure.
+**Kotlin:** a screen that draws one refusal text from an `error != null`
+flag. **Go:** `http.Error(w, err.Error()`, `c.JSON(409, gin.H{"error":
+err.Error()})`. **C#:** `Problem(ex.Message)`, a page that sets one fixed
+error text in the catch.
 
 **Questions:**
 1. Does the branch show the user the text of a refusal or hand the refusal to
    the user (a request response, a stored failure field)?
-2. Does the refusal go out or get shown without a code from the list: a string
-   instead of an object in `detail`, a code literal outside the list, or the
-   code from the server response is not read?
-3. Do several different causes get one code or one text: a catch of all
-   exceptions sets a common code, several codes lead to one text?
-4. Are the codes by which the text is chosen declared in the client code, as a
-   list of strings or as keys of `Record<string, …>`, rather than taken as a
-   type from the generated contract (`components["schemas"][…]`)?
+2. Is the refusal code from the server response not read at this place: the
+   text is chosen by an error flag or by whatever arrived; or does the refusal
+   leave the server as a string with no code from the list, so the client
+   cannot tell this reason from any other?
 
-**Dirty if:** 1 = yes and at least one of 2, 3, 4 = yes.
+**Dirty if:** 1 = yes and 2 = yes.
 
 **Does not count:** writing to a log; a branch that shows its own text for the
-single code chosen by a member of the list; a test.
+single code chosen by a member of the list and passes the other refusals on by
+code; a test.
 
 **Dirty:**
 ```tsx
@@ -817,6 +807,85 @@ const text = {
   attachment_text_char_limit_exceeded: "sources.textTooLong",
 } satisfies Record<SourceRefusalCode, string>;
 onError: (e) => notify(t(text[e.code]))
+```
+
+## C27. One code or one text for several causes
+
+**Search:** a catch of all exceptions that issues a refusal (`except Exception
+… raise HTTPException`, `catch (Exception) { return BadRequest("…"); }`), a
+`runCatching … getOrElse { <literal> }`, an `@ExceptionHandler` or
+`IExceptionHandler` with one code for many causes, a helper that reduces
+several codes to one text (`get(code, generic)`, `t("…failure.generic")` as
+the only exit), a handler answering `gin.H{"error": "… failed"}` from every
+path.
+**Go:** one function returning one error text from every failure path.
+
+**Questions:**
+1. Does the fragment hand a refusal to the user (a request response, a stored
+   failure field, a shown text)?
+2. Do several different causes get one code or one text: a catch of all
+   exceptions sets a common code, several codes lead to one text, an unknown
+   code falls to the same generic text as the known ones?
+
+**Dirty if:** 1 = yes and 2 = yes.
+
+**Does not count:** a catch that only logs and rethrows; each cause mapped to
+its own member of the code list with unknown failures rethrown or passed
+through as themselves; a test.
+
+**Dirty:**
+```python
+except Exception as exc:
+    raise HTTPException(status_code=422, detail={"code": "manifest_import_failed"}) from exc
+```
+**Clean:**
+```python
+except ManifestEncodingInvalid as exc:
+    raise HTTPException(422, detail={"code": ManifestFailure.ENCODING_INVALID.value}) from exc
+except ManifestTooLarge as exc:
+    raise HTTPException(422, detail={"code": ManifestFailure.ROWS_LIMIT_EXCEEDED.value}) from exc
+```
+
+## C28. The client declares the refusal codes itself
+
+**Search:** in the frontend, "code → text" tables declared as
+`Record<string, …>` or a list of code strings; `` t(`error.${code}`) `` over a
+hand-written message catalogue; `switch (code)` over string literals;
+`.code === "…"` comparisons deciding the UI, where the code's type is `string`.
+**Go:** a `map[string]string` of code texts copied from the contract. **C#:**
+a `Dictionary<string, string>` of codes to texts. **Python/Kotlin:** a CLI or
+client module keeping the server's codes as its own string constants.
+
+**Questions:**
+1. Does the branch show the user text chosen by a refusal code, or map refusal
+   codes to texts?
+2. Are the codes declared in the client code, as keys of a `Record`, members
+   of a string list, cases of a `switch`, or keys of a map — rather than taken
+   as a type from the generated contract (`components["schemas"][…]`, a
+   generated enum, a shared contracts package)? The server's list is the
+   declaration; a client copy diverges silently.
+
+**Dirty if:** 1 = yes and 2 = yes.
+
+**Does not count:** a type imported or generated from the contract; a table
+checked against the contract type (`satisfies Record<ContractCode, string>`, a
+`when` exhaustive over the generated enum); a test; translating one code the
+fragment received as a typed member.
+
+**Dirty:**
+```ts
+const REFUSAL_TEXT: Record<string, string> = {   // a copy of the contract list
+  depot_not_found: "refusal.depotNotFound",
+  route_closed: "refusal.routeClosed",
+}
+```
+**Clean:**
+```ts
+type RefusalCode = components["schemas"]["RefusalCode"];
+const REFUSAL_TEXT = {
+  depot_not_found: "refusal.depotNotFound",
+  route_closed: "refusal.routeClosed",
+} as const satisfies Record<RefusalCode, string>;   // a missing code is a build error
 ```
 
 ## C16. The writer lets a forbidden transition pass silently
@@ -1169,6 +1238,206 @@ def payload_view(row):
         "playable_audio_url": row.audio_url,
     }
 ```
+
+## C22. An external call without a deadline
+
+**Search:** `requests.get(`/`post(`/`put(`/`patch(`/`delete(`/`request(`,
+`httpx.get(`/`post(`/`stream(`, `urllib.request.urlopen(`, `socket.create_connection(`,
+`subprocess.run(`, `subprocess.call(`, `subprocess.check_output(`, `Popen(`.
+**TS:** `fetch(`, `axios.get(`/`post(`/`put(`/`delete(`, `http.request(`.
+**Go:** `http.Get(`, `http.Post(`, `http.DefaultClient`, `client.Do(`, `exec.Command(`.
+**Kotlin:** `OkHttpClient()`, `.newCall(`, `URL(`.`openConnection(`, `ProcessBuilder(`.
+**C#:** `new HttpClient(`, `.GetAsync(`, `.PostAsync(`, `.SendAsync(`, `Process.Start(`.
+
+**Questions:**
+1. Does the fragment itself call out: an HTTP request to another system, an
+   open socket, or a child process? A call of the project's own adapter method
+   (`api.fetch(…)`, `mail.send(…)`) is "no": the deadline lives with the adapter,
+   in a fragment of its own.
+2. Is there no deadline declared in the fragment: no `timeout=` on the call and
+   none on the client or session the call is built from, no `AbortSignal`/
+   `AbortSignal.timeout(`, no `CancellationToken`/`ct:` passed, no
+   `context.WithTimeout(`, no `client.Timeout`, no `.callTimeout(`/`.requestTimeout(`?
+   A client constructed in the fragment without a deadline counts as no
+   deadline, even when the library would apply an implicit one: the declaration
+   must be in the code, not in the library's default.
+
+**Dirty if:** 1 = yes and 2 = yes.
+
+**Does not count:** a call that passes its deadline explicitly; a client or
+session built in the fragment with a declared timeout that the call inherits;
+a subprocess call with `timeout=`; tests.
+
+**Dirty:**
+```python
+def fetch_rate(pair: str) -> Decimal:
+    r = requests.get(f"https://rates.example.invalid/{pair}")   # a stalled provider hangs the worker
+    return Decimal(r.json()["rate"])
+```
+**Clean:**
+```python
+def fetch_rate(session: Session, pair: str) -> Decimal:
+    r = session.get(f"https://rates.example.invalid/{pair}", timeout=(3, 10))
+    return Decimal(r.json()["rate"])
+```
+
+## C23. A side effect hidden in a constructor, a getter, or an ORM hook
+
+**Search:** `@event.listens_for`, `after_insert(`, `before_insert(`,
+`after_update(`, `before_update(`, `before_commit(`, `after_commit(`,
+Django `@receiver(`, `post_save(`, `pre_save(`, `post_delete(`; `@property`
+whose body calls out; `def __init__` with calls. **TS:** a `get ` accessor
+with `await`/`.then(`/`fetch(`, a constructor that fetches. **Kotlin:** a
+custom getter (`val x get() =`) that calls out, `@PostPersist`, `@PrePersist`,
+`@PostLoad`, `@EventListener`. **Go:** no property or ORM hooks; the sign is a
+`New*` constructor that dials, inserts or writes. **C#:** an EF Core
+`SaveChanges(` override or `SaveChangesInterceptor` (`SavingChangesAsync`,
+`SavedChangesAsync`) doing its own statements, an entity constructor with I/O,
+a property setter that writes.
+
+**Questions:**
+1. Does this run by itself, without being called for the job: an object
+   constructor, a property or getter access, or an ORM/signal lifecycle hook
+   (before/after insert, update, commit, save)? An explicit method with a
+   telling name that the caller invokes is "no".
+2. Does it reach outside the object while it runs: its own database statement
+   (not the ORM's write of this very entity), an HTTP or mail call, a file, or
+   a write/creation of another entity or row?
+
+**Dirty if:** 1 = yes and 2 = yes.
+
+**Does not count:** a property that only computes from fields already in
+memory; a constructor that only assigns, normalizes or validates its own
+fields; a hook that only writes a log line; the ORM's own write of the entity
+the hook belongs to (that is the transition data); tests.
+
+**Dirty:**
+```python
+@event.listens_for(Order, "after_insert")
+def reserve_stock(mapper, conn, target):
+    conn.execute(text("UPDATE stock SET reserved = reserved + :n WHERE sku = :sku"),
+                 {"sku": target.sku, "n": target.qty})   # a second statement hides in the insert
+```
+**Clean:**
+```python
+def place_order(order: Order, stock: Stock) -> None:
+    stock.reserve(order.sku, order.qty)      # the writer calls it, in the same transaction
+    session.add(order)
+    session.commit()
+```
+
+## C24. A background task whose failure is lost
+
+**Search:** `asyncio.create_task(`, `loop.create_task(`, `threading.Thread(`,
+`.start()` on a thread; a call of an async function with `void ` or no `await`
+and no `.then(` in the fragment. **TS:** `void someAsync()`, a promise dropped
+without `.catch(`. **Go:** `go func(`, `go ` statement. **C#:** `Task.Run(`,
+`Task.Factory.StartNew(`, `_ = ` before an async call. **Kotlin:**
+`GlobalScope.launch(`, `scope.launch(` with no handler, `thread(start = true)`.
+
+**Questions:**
+1. Is a background job started and its completion neither awaited, joined nor
+   checked anywhere in the fragment (fire and forget)?
+2. Would its failure be lost: no done-callback that records the error, no error
+   handler inside the job body, no registry that holds the task and inspects it
+   later — and in Python no strong reference to the task either, so it can be
+   garbage-collected mid-flight?
+
+**Dirty if:** 1 = yes and 2 = yes.
+
+**Does not count:** the job body itself catches and records failures (a
+`try`/`recover` that logs or counts, an error written to a channel or a
+declared failure field); the fragment stores the task in a set/registry with a
+done-callback; the fragment joins or awaits it later; a daemon thread whose
+work is declared best-effort and whose body handles errors; tests.
+
+**Dirty:**
+```python
+def on_payment(payment):
+    asyncio.create_task(receipt_mailer.send(payment))   # no reference, no callback: dies quietly
+```
+**Clean:**
+```python
+def on_payment(payment, tasks: TaskSet):
+    t = asyncio.create_task(receipt_mailer.send(payment))
+    tasks.add(t)                        # the registry holds it
+    t.add_done_callback(tasks.record)   # and records the failure
+```
+
+## C25. The clock or the random generator called inside a rule
+
+**Search:** `datetime.now(`, `datetime.utcnow(`, `time.time(`, `uuid.uuid4(`,
+`random.`; **TS:** `Date.now(`, `new Date(`, `Math.random(`. **Go:** `time.Now(`,
+`uuid.New(`, `rand.`. **Kotlin:** `Instant.now(`, `LocalDateTime.now(`,
+`LocalDate.now(`, `UUID.randomUUID(`, `Random.next`. **C#:** `DateTime.Now`,
+`DateTime.UtcNow`, `Guid.NewGuid(`, `Random.`.
+
+**Questions:**
+1. Does the fragment contain the rule that decides, and does that rule call the
+   system clock or a random generator directly, rather than receive the value (a
+   timestamp, an id) or a clock/id provider as a parameter, or read a timestamp
+   the entity already stores? A thin boundary caller whose job is to read the
+   clock once and hand the value to the rule is not the rule; the rule is what
+   decides.
+2. Does that value decide a rule: a deadline or expiry, a state or transition,
+   a rate-limit window, a retry or deduplication key that must survive retries
+   (a key regenerated per attempt makes retries undetectable) — rather than
+   only a created-at/updated-at stamp written together with the transition
+   data, a log line, or display formatting of a stored value?
+
+**Dirty if:** 1 = yes and 2 = yes.
+
+**Does not count:** the clock/id adapter itself — the one place that wraps
+`now()`/`new_id()` for the project; a writer computing a stored deadline or
+stamp (`valid_until`, `holds_until`, `created_at`) from the clock as transition
+data — the later rule reads the stored value, the dirt is the rule that calls
+the clock at decision time; display formatting of a stored timestamp; a log
+line; a new row's primary key from a random generator; tests.
+
+**Dirty:**
+```python
+def retry_allowed(attempt):
+    return attempt.next_retry_at <= datetime.now()   # the worker's clock decides the rule
+```
+**Clean:**
+```python
+def retry_allowed(attempt, now: datetime) -> bool:
+    return attempt.next_retry_at <= now              # the caller hands the time in
+```
+
+## C26. An environment variable read inside business logic
+
+**Search:** `os.environ[`, `os.environ.get(`, `os.getenv(`; **TS:**
+`process.env.X`, `process.env["X"]`. **Go:** `os.Getenv(`, `os.LookupEnv(`.
+**Kotlin:** `System.getenv(`. **C#:** `Environment.GetEnvironmentVariable(`.
+
+**Questions:**
+1. Does the fragment read an environment variable directly, outside the module
+   whose job is configuration (a settings module, a config loader, a
+   composition root or entry point)? If the module is the one place that loads
+   configuration, the answer is "no", even when several variables are read.
+2. Does that value drive the behavior of the domain: a branch, a URL or host of
+   another system, a limit or threshold, a secret, a feature flag, a state or
+   refusal — rather than only diagnostics (a log level, a verbose flag, a
+   sample rate)?
+
+**Dirty if:** 1 = yes and 2 = yes.
+
+**Does not count:** the settings or config module itself and the process entry
+point that read variables once and build typed values; a read used only for
+diagnostics; tests.
+
+**Dirty:**
+```python
+def refund_deadline(order):
+    if os.getenv("PAYMENTS_FAST_REFUND") == "1":
+        return 60            # the flag is read at the rule, the branch follows it
+    return 3600
+```
+**Clean:**
+```python
+def refund_deadline(order, settings: PaymentsSettings):
+    return settings.fast_refund_seconds   # the loader decides what the flag means
 
 ## C29. An instrument test that does not reach the instrument
 

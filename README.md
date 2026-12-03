@@ -11,8 +11,8 @@ Measured results on agent-written open-source projects: [FIELD-RESULTS.md](FIELD
 | Path | What it is | Who reads it |
 |---|---|---|
 | `RULES.md` | 17 principles, signs of a dirty contour, how to move an entity into the clean contour | an agent that writes or changes an entity with a lifecycle |
-| `skills/clean-contour-check/SKILL.md` | 22 cards (C1–C22): search pattern, closed questions, verdict rule, exclusions, dirty and clean example | an agent that checks code |
-| `exam/` | runner and corpus of 497 labelled fragments | whoever edits a card or picks a model for checking |
+| `skills/clean-contour-check/SKILL.md` | 29 cards (C1–C29): search pattern, closed questions, verdict rule, exclusions, dirty and clean example | an agent that checks code |
+| `exam/` | runner and corpus of 680 labelled fragments | whoever edits a card or picks a model for checking |
 
 ## Install as a Claude Code plugin
 
@@ -85,24 +85,32 @@ Measured on 11.11.2026, 3 answers per fragment, worst answer counts:
 | C8 | fail | fail | pass |
 | C7, C15 | fail | fail | fail |
 
+On 27.11 C15 was split into three cards (C15 code-not-read, C27 one-text-for-
+many-causes, C28 client-declared code lists) and C7 question 1 was rewritten
+as a test the fragment answers. All four pass on deepseek-v4-flash (see
+`exam/results/2026-11-27/`); C7 and C15 leave the strong list. The Haiku and
+Sonnet columns have not been re-measured after the split.
+
 C2, C5, C10 and C11 were rewritten on 11.11 so that the answer follows from the fragment: C2 judges the branch, not whether the entity also has a stored field; C5 compares outcomes, not phrasing; C10 asks whether the composition is declared, not whether parts "could" be accepted alone; C11 requires a way out for the death of the process too, not only for a refusal and a timeout. C1 passed on DeepSeek on 03.11 and fails on the same fragments now, which is model drift. Sonnet flags test parametrization on C9 that the card excludes.
 
 C18, C19 and C20 were added on 24.11.2026 and measured the same way (3 answers per fragment, worst counts): each passes the holdout on a weak model (3/3 dirty, 0/3 clean) and on Jev (see `exam/results/2026-11-24/`), so they join the cheap list. On 27.11 their corpus grew from Python-only to five languages (10 TypeScript, Kotlin, Go and C# fragments per card) and the cards pass again on DeepSeek flash over the whole corpus (see `exam/results/2026-11-27/`).
 
 C21 was added on 27.11.2026 and measured on deepseek-v4-flash with 3 answers per fragment, worst answer counts: dev 10/10 dirty found and 0/10 clean flagged, holdout 5/5 dirty found and 0/5 clean flagged (see `exam/results/2026-11-27/`), so it joins the cheap list.
 
+C22 (an external call without a deadline) was added the same day and measured the same way, whole corpus (20 fragments × 3): 10/10 dirty found, 0/10 clean flagged (see `exam/results/2026-11-27/`), and joins the cheap list. C23 (a side effect hidden in a constructor, a getter, or an ORM hook) passed the same gate after one clean fragment was rewritten to the card's own clean case (see `exam/results/2026-11-27/`). C24 (a background task whose failure is lost) passed with 10/10 dirty and 1/10 clean flagged, exactly at the gate (see `exam/results/2026-11-27/`). C25 (the clock or the random generator called inside a rule) failed its first pass with 8/10 recall and passed 10/10 / 0/11 after the card named the boundary caller and the writer-computed stored deadline explicitly (see `exam/results/2026-11-27/`). C26 (an environment variable read inside business logic; issue #32) passed 16/16 / 0/16 after its corpus grew to five languages — it takes the number C26 because C21 was already taken by issue #39's card.
+
 C29 was added on 03.12.2026 after an audit in which a slice's contour instruments stayed green with defects planted: the transition matrix called the shared helper with the table it was checking, and the control cases checked regexes and lists instead of running the instrument. The card reads test files, so its search is manual. Its corpus (10 dirty, 10 clean, Python and TypeScript) is in place, the card is not measured yet and stays on the strong list until it passes the holdout.
 
 | Cards | Who runs them |
 |---|---|
-| C2, C3, C5, C6, C9, C11, C12, C13, C16, C17, C18, C19, C20, C21 | a cheap model is enough |
-| C1, C4, C7, C8, C10, C14, C15, C29 | a strong model or a human |
+| C2, C3, C5, C6, C7, C9, C11, C12, C13, C15, C16, C17, C18, C19, C20, C21, C22, C23, C24, C25, C26, C27, C28 | a cheap model is enough |
+| C1, C4, C8, C10, C14, C29 | a strong model or a human |
 
 C10 passes the exam but goes to a strong model: on a real backend 2 of 15 places it flagged were dirty. A dirty verdict from a cheap model on real code is a candidate for reading, not a finding: on that product 7 of the 60 places DeepSeek flagged held up when read, on the C# projects below about half.
 
 For another model, run the exam first: [exam/README.md](exam/README.md).
 
-The corpus is mostly Python and TypeScript; C18–C21 also carry TypeScript, Kotlin, Go and C# fragments (10 per card), and C17 has C# view models and Django templates. A fuller corpus for another language goes into its own directory and runs with `bin/exam --corpus exam/corpus-<lang>`.
+The corpus is mostly Python and TypeScript; C18–C21 and C26–C28 also carry TypeScript, Kotlin, Go and C# fragments, and C17 has C# view models and Django templates. A fuller corpus for another language goes into its own directory and runs with `bin/exam --corpus exam/corpus-<lang>`.
 
 ## C#
 
@@ -110,7 +118,7 @@ The cards name C# signs for EF Core, Dapper, ASP.NET Core (controllers and minim
 
 ## Search
 
-`tools/search.py <repo> [--lang py,ts,kt,go,cs] [--cards C4,C11]` prints candidates for every card, one line per hit, in the same `card<TAB>file:line<TAB>line` format as `tools/cs_search.py`. The language is taken from the file extension; the signs live in `skills/clean-contour-check/signs.json` (card → language → regexes, plus a per-language skip list for tests, migrations, generated and vendored code). `tools/search.py --selftest` checks that every regex compiles, every card C1–C22 is present, each pattern hits its fixture line, and the skip list drops a test file.
+`tools/search.py <repo> [--lang py,ts,kt,go,cs] [--cards C4,C11]` prints candidates for every card, one line per hit, in the same `card<TAB>file:line<TAB>line` format as `tools/cs_search.py`. The language is taken from the file extension; the signs live in `skills/clean-contour-check/signs.json` (card → language → regexes, plus a per-language skip list for tests, migrations, generated and vendored code). `tools/search.py --selftest` checks that every regex compiles, every card C1–C28 is present, each pattern hits its fixture line, and the skip list drops a test file.
 
 A sign the card describes over several lines (C5 name pairs, C10 a `raise` inside a loop over parts, C14 a `GET` handler that writes) is a `{"manual": …}` entry and is not searched. The Python, TypeScript, Kotlin and Go signs are not yet narrowed by reading their hits: on one 260k-line Python backend they gave about 8000 candidates, most of them from C7, C9, C15 and C16.
 

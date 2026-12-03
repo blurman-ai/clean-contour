@@ -129,3 +129,53 @@ val attempts = settings["login_attempts"]
 // C21
 fun resolvePayloadState(payload: EnginePayload): String = payload.state
 val artifactPath = payload.audioPath
+
+// C22
+val client = OkHttpClient()
+client.newCall(request).execute()
+val raw = URL(feed).openConnection().getInputStream()
+ProcessBuilder("git", "status").start()
+Runtime.getRuntime().exec("ls")
+
+// C23
+class Shipment {
+    val manifest: Manifest get() = loadManifest(id)
+}
+
+class Bus {
+    @EventListener
+    fun onFlush(evt: FlushEvent) { pushSnapshot(evt) }
+}
+
+@Entity
+class Consignment {
+    @PostPersist
+    fun audit() { auditLog.write("persisted") }
+}
+
+// C24
+fun onPaid(payment: Payment) {
+    GlobalScope.launch { receiptMailer.send(payment) }
+}
+thread(start = true) { syncLedger(payment) }
+
+// C25
+val expired = Instant.now() > coupon.validUntil
+val dedup = UUID.randomUUID().toString()
+val pick = Random.nextInt(100)
+val stamp = LocalDateTime.now()
+val day = LocalDate.now()
+
+// C26
+val fast = System.getenv("PAYMENTS_FAST_REFUND") == "1"
+
+// C12
+val phase = remember { mutableStateOf<Phase>(Phase.Idle) }
+LaunchedEffect(orderId) { refresh(orderId) }
+handler.postDelayed({ markStale() }, 1000)
+val late = System.currentTimeMillis() - dto.startedAt > 90_000
+
+// C13
+lifecycleScope.launch {
+    binding.address.setText(prewill.value)
+}

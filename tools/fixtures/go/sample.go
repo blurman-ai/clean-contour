@@ -118,3 +118,41 @@ json.Unmarshal(data, &m)
 // C21
 func ResolvePayloadState(p EnginePayload) string { return p.State }
 var artifactPath = p.AudioPath
+
+// C22
+resp, err := http.Get("https://rates.example.invalid/x")
+out, err := exec.Command("git", "status").Output()
+r2, err := http.DefaultClient.Do(req)
+
+// C23
+func NewRateFeed(store *Store) *RateFeed {
+    conn := dialRates()
+    return &RateFeed{conn: conn, store: store}
+}
+
+// C24
+func onPaid(payment Payment) {
+    go func() { receiptMailer.Send(payment) }()
+    go syncLedger(payment)
+}
+
+// C25
+if time.Now().After(lease.Until) { takeover() }
+id := uuid.New()
+n := rand.Intn(100)
+
+// C26
+if os.Getenv("PAYMENTS_FAST_REFUND") == "1" { return 60 }
+host, ok := os.LookupEnv("PAYMENTS_HOST")
+
+// C12
+var page = template.Must(template.New("x").Funcs(template.FuncMap{"expiredSince": expiredSince}).Parse("{{if eq .Status \"failed\"}}down{{end}}"))
+
+// C15
+c.JSON(409, gin.H{"error": err.Error()})
+
+// C27
+c.JSON(409, gin.H{"error": "pick failed"})
+
+// C28
+var refusalTexts = map[string]string{"import_locked": "locked"}

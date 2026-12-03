@@ -143,3 +143,39 @@ const host = config["host"];
 function resolveRenderStatus(job) { return job.status; }
 const implied = job.outputUrl ?? "ready";
 const artifact = job.audioPath;
+
+// C22
+const r = await fetch("https://api.example.invalid/feed");
+const res = axios.get("/drafts");
+http.request({ host: "example.invalid" });
+
+// C23
+class Invoice {
+  get total(): number {
+    return fetchTotal(this.id).then((t) => t);
+  }
+  constructor(private readonly id: string) {
+    warmCache(id);
+  }
+}
+
+// C24
+function onPaid(payment: Payment) {
+  void receiptMailer.send(payment);
+}
+  void sendReceipt(payment);
+pullFeed(supplier).then(() => {
+
+// C25
+const overdue = Date.now() > task.dueAt;
+const bucket = Math.random() < 0.5 ? "a" : "b";
+const stamped = new Date();
+
+// C26
+if (process.env.PAYMENTS_FAST_REFUND === "1") { return 60; }
+const host = process.env["PAYMENTS_HOST"];
+
+// C28
+const table: Record<string, string> = { not_found: "refusal.notFound" };
+const key = t(`error.${code}`);
+const generic = "import.failure.generic";
