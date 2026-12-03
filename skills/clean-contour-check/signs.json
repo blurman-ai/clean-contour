@@ -697,35 +697,6 @@
     "\\.(?:GetAsync|PostAsync|PutAsync|SendAsync)\\("
    ]
   },
-  "C19": {
-   "py": [
-    "^from\\s+(?:fastapi|starlette|flask)\\b",
-    "^import\\s+(?:fastapi|starlette|flask|click|argparse)\\b",
-    "importlib\\.import_module\\(",
-    "__import__\\(",
-    "from\\s+[\\w.]*(?:web|site|cli|routes|pages|api)\\b"
-   ],
-   "ts": [
-    "from\\s+[\"'](?:express|fastify|@nestjs/common)",
-    "from\\s+[\"'][^\"']*(?:/pages/|/routes/|/controllers/|/cli/)"
-   ],
-   "kt": [
-    "org\\.springframework\\.web",
-    "io\\.ktor\\.server",
-    "\\w*Controller",
-    "\\w*Handler"
-   ],
-   "go": [
-    "cobra\\.Command",
-    "net/http",
-    "http\\.Error\\("
-   ],
-   "cs": [
-    "using\\s+Microsoft\\.AspNetCore\\.",
-    "\\bIActionResult\\b",
-    "\\bHttpContext\\b"
-   ]
-  },
   "C20": {
    "py": [
     "config\\.load\\(",

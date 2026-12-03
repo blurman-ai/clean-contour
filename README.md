@@ -11,8 +11,8 @@ Measured results on agent-written open-source projects: [FIELD-RESULTS.md](FIELD
 | Path | What it is | Who reads it |
 |---|---|---|
 | `RULES.md` | 17 principles, signs of a dirty contour, how to move an entity into the clean contour | an agent that writes or changes an entity with a lifecycle |
-| `skills/clean-contour-check/SKILL.md` | 29 cards (C1–C29): search pattern, closed questions, verdict rule, exclusions, dirty and clean example | an agent that checks code |
-| `exam/` | runner and corpus of 680 labelled fragments | whoever edits a card or picks a model for checking |
+| `skills/clean-contour-check/SKILL.md` | 28 cards (C1–C29; C19 retired): search pattern, closed questions, verdict rule, exclusions, dirty and clean example | an agent that checks code |
+| `exam/` | runner and corpus of 650 labelled fragments | whoever edits a card or picks a model for checking |
 
 ## Install as a Claude Code plugin
 
@@ -101,9 +101,11 @@ C22 (an external call without a deadline) was added the same day and measured th
 
 C29 was added on 03.12.2026 after an audit in which a slice's contour instruments stayed green with defects planted: the transition matrix called the shared helper with the table it was checking, and the control cases checked regexes and lists instead of running the instrument. The card reads test files, so its search is manual. Its corpus (10 dirty, 10 clean, Python and TypeScript) is in place, the card is not measured yet and stays on the strong list until it passes the holdout.
 
+C19 (logic imports the transport layer) was retired on 03.12.2026. A blind run over 160 random production files in 16 repositories (DeepSeek flash, every flag re-read by DeepSeek pro) confirmed 2 places, one of them arguable; the 24.11 field run confirmed 2 of 4. The import shapes it looks for are rare in practice, and where a rule does reach the transport, C18 already catches the call. The number stays free so old reports keep their meaning.
+
 | Cards | Who runs them |
 |---|---|
-| C2, C3, C5, C6, C7, C9, C11, C12, C13, C15, C16, C17, C18, C19, C20, C21, C22, C23, C24, C25, C26, C27, C28 | a cheap model is enough |
+| C2, C3, C5, C6, C7, C9, C11, C12, C13, C15, C16, C17, C18, C20, C21, C22, C23, C24, C25, C26, C27, C28 | a cheap model is enough |
 | C1, C4, C8, C10, C14, C29 | a strong model or a human |
 
 C10 passes the exam but goes to a strong model: on a real backend 2 of 15 places it flagged were dirty. A dirty verdict from a cheap model on real code is a candidate for reading, not a finding: on that product 7 of the 60 places DeepSeek flagged held up when read, on the C# projects below about half.

@@ -1059,62 +1059,6 @@ def append_message(runs: Runs, run: Run, message: str) -> Run:
     runs.append(run, message)      # the adapter owns the driver
 ```
 
-## C19. Logic or data imports the transport layer
-
-**Search:** in a module that is not transport itself — `import` / `from` of a
-web, UI or CLI module: `fastapi`, `starlette`, `flask`, `click`, `argparse`, or
-the project's own page, router and command-line modules (`*_page`, `*_routes`,
-`*_api`, `*_cli`, and web/UI entry modules such as `site` or `stand`), absolute
-and relative, at the top, inside a function, under `TYPE_CHECKING`;
-`importlib.import_module("…")` and `__import__("…")` with a literal name.
-**Kotlin:** `import org.springframework.web` or `io.ktor.server` in a service or
-repository package, a `*Controller` / `*Handler` type or a DTO of the web
-package imported into the domain, `ResponseStatusException` thrown from a rule.
-**Go:** `net/http` handler types (`http.ResponseWriter`, `http.Error`,
-`http.Status…`) in a service package, `cobra.Command` outside the cmd tree, a
-type of the handlers or server package imported into the domain.
-**C#:** `using Microsoft.AspNetCore.` in a service, repository or domain file —
-`IActionResult`, `ActionResult<T>`, `ProblemDetails`, `HttpContext`,
-`BadHttpRequestException` outside controllers and minimal APIs; a domain type
-that references a DTO declared under a `Controllers` / `Pages` namespace;
-Blazor: `NavigationManager` or a component type used from a service class.
-
-**Questions:**
-1. Does the importing module do the work of the application — a rule, a state, a
-   document, data access — rather than being a composition root or the entry
-   point itself?
-2. Is the imported module the transport layer: a web page, a router, a
-   request/response type, a CLI command — including a DTO or an enum that is
-   declared in a transport module?
-
-**Dirty if:** 1 = yes and 2 = yes.
-
-**Does not count:** transport → application (a page importing the domain); a
-composition root (`service.py`, `main`) that wires transport and application and
-computes nothing; a CLI entry point calling application functions; a mail or
-database adapter — that is C18 and C20, not UI transport; tests.
-
-**Dirty:**
-```python
-# runs.py — the run lifecycle
-from app.web.stand import SendOutcome   # the enum is declared on the stand page
-
-
-def refusal_text(outcome: SendOutcome | None) -> str:
-    return "" if outcome is SendOutcome.SENT else "the stand mailbox is down"
-```
-**Clean:**
-```python
-# runs.py — the run lifecycle
-class SendOutcome(enum.Enum):      # the DTO lives with the logic that uses it
-    SENT = "sent"
-    REFUSED = "refused"
-
-
-def refusal_text(outcome: SendOutcome | None) -> str:
-    return "" if outcome is SendOutcome.SENT else "the stand mailbox is down"
-```
-
 ## C20. Raw keys of a config or an external payload
 
 **Search:** string-literal indexing and `.get("…")` — `["…"]`, `['…']`, chains

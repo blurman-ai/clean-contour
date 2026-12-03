@@ -101,10 +101,11 @@ def selftest() -> int:
                 except re.error as e:
                     failures.append(f"{card_name}/{lang}: bad regex {item!r}: {e}")
 
-    # Every card C1..C29 appears.
+    # Every card C1..C29 appears, except the retired ones.
+    retired = {"C19"}
     for i in range(1, 30):
         name = f"C{i}"
-        if name not in signs["cards"]:
+        if name not in retired and name not in signs["cards"]:
             failures.append(f"missing card {name}")
 
     # Fixtures: each pattern must hit its fixture line, skip list drops a test file.
