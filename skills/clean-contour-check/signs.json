@@ -757,7 +757,7 @@
         "\\b(?:Resolve|Compute|Classify|Derive)\\w*(?:State|Status)\\s*\\("
       ]
     },
-    "C22": {
+    "C29": {
       "py": [
         {
           "manual": "test files of contour instruments (arch, guard, registry, contract, matrix, determinism): a matrix over all pairs through a shared helper with the imported table, a control case on a regex or list literal, a list typed into the test as the other side of a pair, an import discarded with void"

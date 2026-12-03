@@ -69,7 +69,7 @@ thanks to the state of the environment (a lagging index, data from a previous
 run, a cache) proves nothing, so it is also run on a clean environment.
 A check that compares a list with itself or with a copy typed into the test,
 or a regex with a literal string, has never been red and never will be
-(card C22).
+(card C29).
 
 
 **12. Kind is a stored field.** What kind of object this is, what role a column
@@ -216,7 +216,7 @@ code list without text. The control case runs the same instrument function
 that checks the real tree, over a temporary tree or an input with the planted
 violation. A control case that checks the instrument's regex on a literal
 string, the length of a list it filtered itself, or that a made-up code is
-not in the list does not count. Card C22 finds such tests by reading, without
+not in the list does not count. Card C29 finds such tests by reading, without
 running them.
 
 Where the project's test suite runs, the instruments are also checked by
@@ -288,7 +288,7 @@ fixed point by point and the number of failure places hardly decreases.
 - the field is in "declared", the debt list has not grown;
 - a search by the signs does not find its code;
 - an import contract and a guard exist, each failed on a planted violation,
-  and card C22 finds nothing in the instruments' tests;
+  and card C29 finds nothing in the instruments' tests;
 - every transition and every failure state is covered by a test;
 - the independent check found no violations;
 - the log of undeclared transitions is empty, the guard is in refusal mode;

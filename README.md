@@ -91,12 +91,12 @@ C18, C19 and C20 were added on 24.11.2026 and measured the same way (3 answers p
 
 C21 was added on 27.11.2026 and measured on deepseek-v4-flash with 3 answers per fragment, worst answer counts: dev 10/10 dirty found and 0/10 clean flagged, holdout 5/5 dirty found and 0/5 clean flagged (see `exam/results/2026-11-27/`), so it joins the cheap list.
 
-C22 was added on 03.12.2026 after an audit in which a slice's contour instruments stayed green with defects planted: the transition matrix called the shared helper with the table it was checking, and the control cases checked regexes and lists instead of running the instrument. The card reads test files, so its search is manual. Its corpus (10 dirty, 10 clean, Python and TypeScript) is in place, the card is not measured yet and stays on the strong list until it passes the holdout.
+C29 was added on 03.12.2026 after an audit in which a slice's contour instruments stayed green with defects planted: the transition matrix called the shared helper with the table it was checking, and the control cases checked regexes and lists instead of running the instrument. The card reads test files, so its search is manual. Its corpus (10 dirty, 10 clean, Python and TypeScript) is in place, the card is not measured yet and stays on the strong list until it passes the holdout.
 
 | Cards | Who runs them |
 |---|---|
 | C2, C3, C5, C6, C9, C11, C12, C13, C16, C17, C18, C19, C20, C21 | a cheap model is enough |
-| C1, C4, C7, C8, C10, C14, C15, C22 | a strong model or a human |
+| C1, C4, C7, C8, C10, C14, C15, C29 | a strong model or a human |
 
 C10 passes the exam but goes to a strong model: on a real backend 2 of 15 places it flagged were dirty. A dirty verdict from a cheap model on real code is a candidate for reading, not a finding: on that product 7 of the 60 places DeepSeek flagged held up when read, on the C# projects below about half.
 

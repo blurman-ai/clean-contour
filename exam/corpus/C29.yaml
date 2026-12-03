@@ -1,7 +1,7 @@
-# C22 - corpus of the card exam. Records: id, card, expected, path, why, source, code.
+# C29 - corpus of the card exam. Records: id, card, expected, path, why, source, code.
 
-- id: C22-01
-  card: C22
+- id: C29-01
+  card: C29
   expected: dirty
   path: tests/arch/transition-matrix.test.ts
   why: The matrix calls the shared helper with the same imported table; the yard writers are never called, so a writer that ignores the table stays green.
@@ -36,8 +36,8 @@
       });
     });
 
-- id: C22-02
-  card: C22
+- id: C29-02
+  card: C29
   expected: dirty
   path: tests/guards/test_state_fields.py
   why: The control case checks that a list filtered by the test is shorter than the list; the scanner never runs on a planted field.
@@ -68,8 +68,8 @@
         without_invoice = [e for e in STATE_FIELDS if e.model != "Invoice"]
         assert len(without_invoice) < len(STATE_FIELDS)
 
-- id: C22-03
-  card: C22
+- id: C29-03
+  card: C29
   expected: dirty
   path: tests/arch/domain-wire.test.ts
   why: The wire module is imported and discarded with void; the domain enum is compared with a list typed into the test.
@@ -100,8 +100,8 @@
       });
     });
 
-- id: C22-04
-  card: C22
+- id: C29-04
+  card: C29
   expected: dirty
   path: tests/guards/test_determinism.py
   why: The control case applies the regex to a literal string instead of running determinism_violations over a planted tree.
@@ -139,8 +139,8 @@
         assert not re.search(r"\btime\.time\s*\(", "eta = time.timeout")
         assert re.search(r"\buuid\.uuid4\s*\(", "ref = uuid.uuid4()")
 
-- id: C22-05
-  card: C22
+- id: C29-05
+  card: C29
   expected: dirty
   path: tests/guards/test_refusals.py
   why: The control case checks that an invented code is not in the list; the scanner never sees a planted literal.
@@ -169,8 +169,8 @@
         assert "invented_reason" not in set(REFUSAL_CODES)
         assert "slot_taken" in set(REFUSAL_CODES)
 
-- id: C22-06
-  card: C22
+- id: C29-06
+  card: C29
   expected: dirty
   path: tests/booking/test_machine_matrix.py
   why: Expected and actual both come from BOOKING_TRANSITIONS through the shared helper; the booking writer is not called.
@@ -202,8 +202,8 @@
     def test_cancelled_is_terminal():
         assert BOOKING_TRANSITIONS.get("cancelled", ()) == ()
 
-- id: C22-07
-  card: C22
+- id: C29-07
+  card: C29
   expected: dirty
   path: tests/arch/import-contract.test.ts
   why: The control cases check the allow-list helper on literals; importViolations never runs over a tree with a planted import.
@@ -233,8 +233,8 @@
       });
     });
 
-- id: C22-08
-  card: C22
+- id: C29-08
+  card: C29
   expected: dirty
   path: tests/shipments/test_states.py
   why: The test named after the writer compares the table with a copy typed into the test; no writer is called.
@@ -264,8 +264,8 @@
         for state in ("delivered", "lost", "cancelled"):
             assert SHIPMENT_TRANSITIONS[state] == ()
 
-- id: C22-09
-  card: C22
+- id: C29-09
+  card: C29
   expected: dirty
   path: tests/arch/state-fields-registry.test.ts
   why: The table binding is checked by the table name appearing somewhere in the file text, not by the field being written through that table.
@@ -298,8 +298,8 @@
       });
     });
 
-- id: C22-10
-  card: C22
+- id: C29-10
+  card: C29
   expected: dirty
   path: tests/web/test_refusal_texts.py
   why: The server side of the pair is a list typed into the test as a mirror; the real RefusalCode is never read.
@@ -331,8 +331,8 @@
         for code, text in REFUSAL_TEXT.items():
             assert text.strip(), code
 
-- id: C22-11
-  card: C22
+- id: C29-11
+  card: C29
   expected: clean
   path: tests/arch/transition-matrix.test.ts
   why: Every pair goes through the entity machine factory; the table only supplies the expectation.
@@ -368,8 +368,8 @@
       });
     });
 
-- id: C22-12
-  card: C22
+- id: C29-12
+  card: C29
   expected: clean
   path: tests/guards/test_state_fields.py
   why: The control cases run state_field_violations over a temporary tree with a planted field and a stale row.
@@ -406,8 +406,8 @@
         assert len(violations) == 1
         assert "no field in code" in violations[0]
 
-- id: C22-13
-  card: C22
+- id: C29-13
+  card: C29
   expected: clean
   path: tests/arch/domain-wire.test.ts
   why: Both sides of the pair are imported from code and compared as sets.
@@ -435,8 +435,8 @@
       });
     });
 
-- id: C22-14
-  card: C22
+- id: C29-14
+  card: C29
   expected: clean
   path: tests/guards/test_determinism.py
   why: The control cases plant files in a temporary tree and run the same determinism_violations used on the real tree.
@@ -472,8 +472,8 @@
         plant(tmp_path, "routing/wait.py", "TIMEOUT = time.timeout\n")
         assert determinism_violations(tmp_path) == []
 
-- id: C22-15
-  card: C22
+- id: C29-15
+  card: C29
   expected: clean
   path: tests/guards/test_refusals.py
   why: The control cases run refusal_violations over a planted handler and over a tree with a code that has no producer.
@@ -506,8 +506,8 @@
         report = refusal_violations(tmp_path, ["ok", "slot_taken"], require_producers=True)
         assert report == ["slot_taken has no producer"]
 
-- id: C22-16
-  card: C22
+- id: C29-16
+  card: C29
   expected: clean
   path: tests/contour/test_transitions.py
   why: A unit test of the shared helper on a toy table written for this test, not on an entity table.
@@ -546,8 +546,8 @@
     def test_unknown_state_is_refused():
         assert transition_allowed(TOY, "z", "a") is False
 
-- id: C22-17
-  card: C22
+- id: C29-17
+  card: C29
   expected: clean
   path: tests/arch/import-contract.test.ts
   why: The control case writes a planted import into a temporary tree and runs importViolations over it.
@@ -583,8 +583,8 @@
       });
     });
 
-- id: C22-18
-  card: C22
+- id: C29-18
+  card: C29
   expected: clean
   path: tests/booking/test_machine_matrix.py
   why: Every pair calls the model writer transition_to and checks the stored state; the table only gives the expectation.
@@ -620,8 +620,8 @@
             with pytest.raises(InvalidTransition):
                 booking.transition_to(target)
 
-- id: C22-19
-  card: C22
+- id: C29-19
+  card: C29
   expected: clean
   path: tests/arch/state-fields-registry.test.ts
   why: Fields are found by type through the checker and machine rows are checked to be typed as a state machine.
@@ -656,8 +656,8 @@
       });
     });
 
-- id: C22-20
-  card: C22
+- id: C29-20
+  card: C29
   expected: clean
   path: tests/web/test_refusal_texts.py
   why: The server codes come from the RefusalCode enum read from code, not from a copy typed into the test.

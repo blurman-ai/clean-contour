@@ -37,7 +37,7 @@ place outside the diff is a line in the report, not a fix "while at it".
 cards that passed the exam from the `exam/` directory with threshold 90/10; on
 11.11.2026 (DeepSeek flash) C1, C4, C7, C8, C14 and C15 were not passed, and C10
 passed but was mostly wrong on real code, so their candidates are checked by a
-strong model or a human. C22 (added 03.12.2026) is not measured yet and goes to a
+strong model or a human. C29 (added 03.12.2026) is not measured yet and goes to a
 strong model until it passes the exam. A weak model's `dirty` is a candidate: a strong model
 reads it before it is reported.
 
@@ -1170,7 +1170,7 @@ def payload_view(row):
     }
 ```
 
-## C22. An instrument test that does not reach the instrument
+## C29. An instrument test that does not reach the instrument
 
 **Search:** tests that guard the contour itself, not a feature: directories and
 files named `arch`, `architecture`, `guard`, `registry`, `contract`, `matrix`,
