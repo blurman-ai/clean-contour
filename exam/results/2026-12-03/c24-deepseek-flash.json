@@ -1,0 +1,652 @@
+{
+ "date": "2026-12-03T19:43:41+08:00",
+ "model": "deepseek-flash",
+ "repeat": 3,
+ "thresholds": {
+  "min_recall": 0.9,
+  "max_false": 0.1
+ },
+ "skill_sha": "ab621117995e",
+ "cards": [
+  "C24"
+ ],
+ "split": null,
+ "summary": {
+  "C24": {
+   "dirty": 10,
+   "found": 10,
+   "clean": 10,
+   "flagged": 0,
+   "unsure": 0,
+   "unstable": 0,
+   "misses": [],
+   "recall": 1.0,
+   "false_rate": 0.0,
+   "pass": true,
+   "why_fail": []
+  }
+ },
+ "pass_all": true,
+ "items": [
+  {
+   "id": "C24-01",
+   "card": "C24",
+   "expected": "dirty",
+   "path": "app/billing/hooks.py",
+   "why": "The receipt task is created and dropped — no reference is kept and no done-callback records a failure, so a dead send leaves no trace.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/billing/hooks.py:15 | C24 | yes, yes | dirty | send_receipt is launched via asyncio.create_task with no stored reference, done-callback or try/except in the job body, so its failure is silently lost and the task can be garbage-collected mid-flight.",
+     "verdict": "dirty",
+     "reason": "send_receipt is launched via asyncio.create_task with no stored reference, done-callback or try/except in the job body, so its failure is silently lost and the task can be garbage-collected mid-flight.",
+     "error": null,
+     "seconds": 9.64
+    },
+    {
+     "raw": "app/billing/hooks.py:15 | C24 | yes, yes | dirty | `asyncio.create_task(send_receipt(payment))` is fired with no reference, done-callback or registry, and the job body in `send_receipt` has no try/except, so a mailer failure is lost silently.",
+     "verdict": "dirty",
+     "reason": "`asyncio.create_task(send_receipt(payment))` is fired with no reference, done-callback or registry, and the job body in `send_receipt` has no try/except, so a mailer failure is lost silently.",
+     "error": null,
+     "seconds": 11.18
+    },
+    {
+     "raw": "app/billing/hooks.py:15 | C24 | yes, yes | dirty | The task created and dropped at line 15 has no strong reference, done-callback, registry, await, or error handler in send_receipt, so its failure is lost.",
+     "verdict": "dirty",
+     "reason": "The task created and dropped at line 15 has no strong reference, done-callback, registry, await, or error handler in send_receipt, so its failure is lost.",
+     "error": null,
+     "seconds": 10.42
+    }
+   ]
+  },
+  {
+   "id": "C24-02",
+   "card": "C24",
+   "expected": "dirty",
+   "path": "app/ingest/normalizer.py",
+   "why": "The thread is started and forgotten — nobody joins it, and an exception inside dies with the thread's own stack, unheard.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/ingest/normalizer.py:12 | C24 | yes, yes | dirty | The thread is started at line 12 and neither stored nor joined, while normalize_batch has no try/except or done-callback, so its failure is lost.",
+     "verdict": "dirty",
+     "reason": "The thread is started at line 12 and neither stored nor joined, while normalize_batch has no try/except or done-callback, so its failure is lost.",
+     "error": null,
+     "seconds": 9.62
+    },
+    {
+     "raw": "app/ingest/normalizer.py:12 | C24 | 1=yes, 2=yes | dirty | `threading.Thread(...).start()` fires `normalize_batch` with no join, no stored handle, no done-callback and no try/except in the body, so any repair/save exception dies with the thread and nothing records it.",
+     "verdict": "dirty",
+     "reason": "`threading.Thread(...).start()` fires `normalize_batch` with no join, no stored handle, no done-callback and no try/except in the body, so any repair/save exception dies with the thread and nothing records it.",
+     "error": null,
+     "seconds": 8.81
+    },
+    {
+     "raw": "app/ingest/normalizer.py:12 | C24 | yes, yes | dirty | The thread is created and started inline with no stored reference, no join, no done-callback and no try/except in normalize_batch, so a repair or save failure dies with the thread and leaves no trace.",
+     "verdict": "dirty",
+     "reason": "The thread is created and started inline with no stored reference, no join, no done-callback and no try/except in normalize_batch, so a repair or save failure dies with the thread and leaves no trace.",
+     "error": null,
+     "seconds": 10.21
+    }
+   ]
+  },
+  {
+   "id": "C24-03",
+   "card": "C24",
+   "expected": "dirty",
+   "path": "src/notify/webhooks.ts",
+   "why": "The delivery promise is detached with void — no catch, no registry, so a failed webhook vanishes and the order still shows notified.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "src/notify/webhooks.ts:6 | C24 | yes, yes | dirty | deliver discards the postDelivery promise with void and postDelivery has no catch or error-recording, so any rejection from fetch or recordFailure is lost.",
+     "verdict": "dirty",
+     "reason": "deliver discards the postDelivery promise with void and postDelivery has no catch or error-recording, so any rejection from fetch or recordFailure is lost.",
+     "error": null,
+     "seconds": 12.2
+    },
+    {
+     "raw": "src/notify/webhooks.ts:6 | C24 | yes, yes | dirty | `deliver` starts `postDelivery` with `void` and neither keeps the promise, attaches a done-callback, nor awaits it, and the job body has no try/catch — the `pending` map is only written after `fetch` resolves, so a rejected fetch or `recordFailure` is lost silently.",
+     "verdict": "dirty",
+     "reason": "`deliver` starts `postDelivery` with `void` and neither keeps the promise, attaches a done-callback, nor awaits it, and the job body has no try/catch — the `pending` map is only written after `fetch` resolves, so a rejected fetch or `recordFailure` is lost silently.",
+     "error": null,
+     "seconds": 14.44
+    },
+    {
+     "raw": "src/notify/webhooks.ts:6 | C24 | 1=yes, 2=yes | dirty | deliver fires postDelivery with `void` and no `.catch`, and postDelivery's body has no try/catch while the `pending` map only stores a status after the fetch resolves, so a rejected fetch or recordFailure fails silently with no callback or registry holding the promise.",
+     "verdict": "dirty",
+     "reason": "deliver fires postDelivery with `void` and no `.catch`, and postDelivery's body has no try/catch while the `pending` map only stores a status after the fetch resolves, so a rejected fetch or recordFailure fails silently with no callback or registry holding the promise.",
+     "error": null,
+     "seconds": 11.36
+    }
+   ]
+  },
+  {
+   "id": "C24-04",
+   "card": "C24",
+   "expected": "dirty",
+   "path": "internal/scout/refresh.go",
+   "why": "The goroutine writes nowhere and recovers nothing — a panic or error inside is lost, and the caller already reported success.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "internal/scout/refresh.go:12 | C24 | yes, yes | dirty | The `go func()` job is never awaited, joined, or registered, and its `fetchQuotes` error is silently returned without being recorded.",
+     "verdict": "dirty",
+     "reason": "The `go func()` job is never awaited, joined, or registered, and its `fetchQuotes` error is silently returned without being recorded.",
+     "error": null,
+     "seconds": 10.05
+    },
+    {
+     "raw": "internal/scout/refresh.go:12 | C24 | 1=yes, 2=yes | dirty | `go func()` launches fetchQuotes/saveQuote fire-and-forget with no registry or done-callback, and the `err != nil` branch just returns silently so the failure is lost.",
+     "verdict": "dirty",
+     "reason": "`go func()` launches fetchQuotes/saveQuote fire-and-forget with no registry or done-callback, and the `err != nil` branch just returns silently so the failure is lost.",
+     "error": null,
+     "seconds": 9.73
+    },
+    {
+     "raw": "internal/scout/refresh.go:12 | C24 | yes, yes | dirty | RefreshAll launches an unobserved goroutine that returns nil immediately, while fetchQuotes errors are discarded inside the job body with a bare return.",
+     "verdict": "dirty",
+     "reason": "RefreshAll launches an unobserved goroutine that returns nil immediately, while fetchQuotes errors are discarded inside the job body with a bare return.",
+     "error": null,
+     "seconds": 7.66
+    }
+   ]
+  },
+  {
+   "id": "C24-05",
+   "card": "C24",
+   "expected": "dirty",
+   "path": "Services/Exports/ExportRunner.cs",
+   "why": "The export task is discarded with _ = — its exception goes nowhere and the caller reports the export as queued without any failure record.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "Services/Exports/ExportRunner.cs:11 | C24 | 1 yes, 2 yes | dirty | `_ = RunAsync(job)` starts the export without awaiting it, storing the task, adding a failure callback, or handling errors inside `RunAsync`.",
+     "verdict": "dirty",
+     "reason": "`_ = RunAsync(job)` starts the export without awaiting it, storing the task, adding a failure callback, or handling errors inside `RunAsync`.",
+     "error": null,
+     "seconds": 9.51
+    },
+    {
+     "raw": "Services/Exports/ExportRunner.cs:11 | C24 | yes, yes | dirty | Run discards the RunAsync task with no await, callback, or error handling, so any render/upload/mark failure is lost.",
+     "verdict": "dirty",
+     "reason": "Run discards the RunAsync task with no await, callback, or error handling, so any render/upload/mark failure is lost.",
+     "error": null,
+     "seconds": 8.45
+    },
+    {
+     "raw": "Services/Exports/ExportRunner.cs:11 | C24 | yes, yes | dirty | `Run` discards the `RunAsync` task with `_ =`, and the job body has no `try`/`catch`, continuation, or registry, so a render/upload/mark-ready failure is lost.",
+     "verdict": "dirty",
+     "reason": "`Run` discards the `RunAsync` task with `_ =`, and the job body has no `try`/`catch`, continuation, or registry, so a render/upload/mark-ready failure is lost.",
+     "error": null,
+     "seconds": 9.5
+    }
+   ]
+  },
+  {
+   "id": "C24-06",
+   "card": "C24",
+   "expected": "dirty",
+   "path": "app/src/main/kotlin/media/Preview.kt",
+   "why": "GlobalScope.launch with no handler — a preview failure dies silently and the item stays in its waiting state.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/src/main/kotlin/media/Preview.kt:9 | C24 | yes, yes | dirty | GlobalScope.launch starts a fire-and-forget job whose body has no error handler and whose Job is never stored, so any failure is lost.",
+     "verdict": "dirty",
+     "reason": "GlobalScope.launch starts a fire-and-forget job whose body has no error handler and whose Job is never stored, so any failure is lost.",
+     "error": null,
+     "seconds": 10.51
+    },
+    {
+     "raw": "app/src/main/kotlin/media/Preview.kt:9 | C24 | 1 yes, 2 yes | dirty | GlobalScope.launch starts fire-and-forget preview work with no await, done-callback, registry, or in-body error handling to record a failure.",
+     "verdict": "dirty",
+     "reason": "GlobalScope.launch starts fire-and-forget preview work with no await, done-callback, registry, or in-body error handling to record a failure.",
+     "error": null,
+     "seconds": 11.07
+    },
+    {
+     "raw": "app/src/main/kotlin/media/Preview.kt:9 | C24 | yes, yes | dirty | GlobalScope.launch starts the preview job fire-and-forget, returns no retained Job, and has no in-body handler or registry, so a decode/save failure is lost.",
+     "verdict": "dirty",
+     "reason": "GlobalScope.launch starts the preview job fire-and-forget, returns no retained Job, and has no in-body handler or registry, so a decode/save failure is lost.",
+     "error": null,
+     "seconds": 9.19
+    }
+   ]
+  },
+  {
+   "id": "C24-07",
+   "card": "C24",
+   "expected": "dirty",
+   "path": "app/cdn/purge.py",
+   "why": "The purge task is created inside a loop and dropped; when the CDN call fails, the asset keeps serving stale content and nobody learns.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "app/cdn/purge.py:16 | C24 | 1=yes, 2=yes | dirty | asyncio.create_task(purge(...)) starts purge fire-and-forget with no strong reference, registry, done-callback or try/except, so a raise_for_status failure is lost (and the task may be GC'd) when the fragment's async-with closes the client.",
+     "verdict": "dirty",
+     "reason": "asyncio.create_task(purge(...)) starts purge fire-and-forget with no strong reference, registry, done-callback or try/except, so a raise_for_status failure is lost (and the task may be GC'd) when the fragment's async-with closes the client.",
+     "error": null,
+     "seconds": 9.03
+    },
+    {
+     "raw": "app/cdn/purge.py:16 | C24 | 1=yes, 2=yes | dirty | asyncio.create_task(purge(client, path)) is fire-and-forget with no stored reference, done-callback or later await, and purge only raises the HTTP error instead of recording it.",
+     "verdict": "dirty",
+     "reason": "asyncio.create_task(purge(client, path)) is fire-and-forget with no stored reference, done-callback or later await, and purge only raises the HTTP error instead of recording it.",
+     "error": null,
+     "seconds": 8.16
+    },
+    {
+     "raw": "app/cdn/purge.py:16 | C24 | yes, yes | dirty | each task from `asyncio.create_task(purge(...))` is dropped with no reference, no done-callback and no error handling in `purge`, so a failed purge is lost and the task may even be collected when the `async with` block exits",
+     "verdict": "dirty",
+     "reason": "each task from `asyncio.create_task(purge(...))` is dropped with no reference, no done-callback and no error handling in `purge`, so a failed purge is lost and the task may even be collected when the `async with` block exits",
+     "error": null,
+     "seconds": 8.09
+    }
+   ]
+  },
+  {
+   "id": "C24-08",
+   "card": "C24",
+   "expected": "dirty",
+   "path": "src/search/indexer.ts",
+   "why": "The reindex promise is fired without await and without a catch inside the launched function — the shard can end half-indexed with no error anywhere.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "src/search/indexer.ts:9 | C24 | yes, yes | dirty | onDeploy starts reindexShard per shard and attaches only a logging .then with no .catch, no stored task reference and no error handler, so a failed reindex is lost silently.",
+     "verdict": "dirty",
+     "reason": "onDeploy starts reindexShard per shard and attaches only a logging .then with no .catch, no stored task reference and no error handler, so a failed reindex is lost silently.",
+     "error": null,
+     "seconds": 10.69
+    },
+    {
+     "raw": "src/search/indexer.ts:9 | C24 | yes, yes | dirty | reindexShard(shard) is fired with .then but never awaited, caught, or registered, so a rejected postIndex promise is lost.",
+     "verdict": "dirty",
+     "reason": "reindexShard(shard) is fired with .then but never awaited, caught, or registered, so a rejected postIndex promise is lost.",
+     "error": null,
+     "seconds": 8.97
+    },
+    {
+     "raw": "src/search/indexer.ts:9 | C24 | yes, yes | dirty | reindexShard promises are fire-and-forget in the loop with only a success .then and no await, .catch, or task registry, so a failed reindex is lost as an unhandled rejection.",
+     "verdict": "dirty",
+     "reason": "reindexShard promises are fire-and-forget in the loop with only a success .then and no await, .catch, or task registry, so a failed reindex is lost as an unhandled rejection.",
+     "error": null,
+     "seconds": 10.6
+    }
+   ]
+  },
+  {
+   "id": "C24-09",
+   "card": "C24",
+   "expected": "dirty",
+   "path": "internal/notify/fanout.go",
+   "why": "The goroutine has no error path and no channel — a failed provider call is dropped on the floor while the fanout reports delivered.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "internal/notify/fanout.go:6 | C24 | yes, yes | dirty | The goroutine is launched fire-and-forget and its Send error is silently dropped, with no wait, handler, or shared failure state in the fragment.",
+     "verdict": "dirty",
+     "reason": "The goroutine is launched fire-and-forget and its Send error is silently dropped, with no wait, handler, or shared failure state in the fragment.",
+     "error": null,
+     "seconds": 7.93
+    },
+    {
+     "raw": "internal/notify/fanout.go:6 | C24 | yes, yes | dirty | The goroutine is fire-and-forget with no task reference, wait, or done-callback, and a failed Send is silently dropped because err is only checked to skip sent++.",
+     "verdict": "dirty",
+     "reason": "The goroutine is fire-and-forget with no task reference, wait, or done-callback, and a failed Send is silently dropped because err is only checked to skip sent++.",
+     "error": null,
+     "seconds": 10.29
+    },
+    {
+     "raw": "internal/notify/fanout.go:6 | C24 | yes, yes | dirty | `go func(token string)` starts the push job without await or join, and the body only increments `sent` on success, so any send error is silently dropped with no handler, registry or done-callback (and `sent` is unsynchronised).",
+     "verdict": "dirty",
+     "reason": "`go func(token string)` starts the push job without await or join, and the body only increments `sent` on success, so any send error is silently dropped with no handler, registry or done-callback (and `sent` is unsynchronised).",
+     "error": null,
+     "seconds": 8.48
+    }
+   ]
+  },
+  {
+   "id": "C24-10",
+   "card": "C24",
+   "expected": "dirty",
+   "path": "Services/Media/Transcoder.cs",
+   "why": "The transcoding continuation ignores the returned task entirely — a render failure never reaches the job row.",
+   "outcome": "found",
+   "answers": [
+    {
+     "raw": "Services/Media/Transcoder.cs:14 | C24 | yes, yes | dirty | Task.Factory.StartNew starts the encode without awaiting, joining, storing the task, or recording its failure, while _store.MarkStarted only marks the job as started.",
+     "verdict": "dirty",
+     "reason": "Task.Factory.StartNew starts the encode without awaiting, joining, storing the task, or recording its failure, while _store.MarkStarted only marks the job as started.",
+     "error": null,
+     "seconds": 10.9
+    },
+    {
+     "raw": "Services/Media/Transcoder.cs:14 | C24 | yes, yes | dirty | Kick starts Task.Factory.StartNew(() => _encoder.Encode(...)) with no task reference, await, join, done-callback or try/catch in the body, and the only follow-up is _store.MarkStarted, so an Encode failure is lost.",
+     "verdict": "dirty",
+     "reason": "Kick starts Task.Factory.StartNew(() => _encoder.Encode(...)) with no task reference, await, join, done-callback or try/catch in the body, and the only follow-up is _store.MarkStarted, so an Encode failure is lost.",
+     "error": null,
+     "seconds": 9.46
+    },
+    {
+     "raw": "Services/Media/Transcoder.cs:14 | C24 | yes, yes | dirty | Task.Factory.StartNew launches Encode but its returned Task is dropped with no await, callback, handler, or registry, so any failure is lost.",
+     "verdict": "dirty",
+     "reason": "Task.Factory.StartNew launches Encode but its returned Task is dropped with no await, callback, handler, or registry, so any failure is lost.",
+     "error": null,
+     "seconds": 12.98
+    }
+   ]
+  },
+  {
+   "id": "C24-11",
+   "card": "C24",
+   "expected": "clean",
+   "path": "app/billing/hooks.py",
+   "why": "Near miss of the dropped task — here the registry keeps the reference and the done-callback records the failure, so a dead send is visible.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/billing/hooks.py:28 | C24 | no, no | clean | the task is stored in TaskSet and its done-callback inspects the exception and logs failure, so the completion is checked and the error is not lost.",
+     "verdict": "clean",
+     "reason": "the task is stored in TaskSet and its done-callback inspects the exception and logs failure, so the completion is checked and the error is not lost.",
+     "error": null,
+     "seconds": 8.31
+    },
+    {
+     "raw": "app/billing/hooks.py:28 | C24 | 1=yes, 2=no | clean | The create_task result goes into tasks.add, which keeps it in a set (strong reference) and attaches _reap via add_done_callback, which logs task.exception(), so the failure is recorded rather than lost.",
+     "verdict": "clean",
+     "reason": "The create_task result goes into tasks.add, which keeps it in a set (strong reference) and attaches _reap via add_done_callback, which logs task.exception(), so the failure is recorded rather than lost.",
+     "error": null,
+     "seconds": 10.79
+    },
+    {
+     "raw": "app/billing/hooks.py:28 | C24 | yes, no | clean | The fire-and-forget task is held in the TaskSet registry, whose done-callback inspects the exception and calls log_failure, so its failure is not lost.",
+     "verdict": "clean",
+     "reason": "The fire-and-forget task is held in the TaskSet registry, whose done-callback inspects the exception and calls log_failure, so its failure is not lost.",
+     "error": null,
+     "seconds": 8.81
+    }
+   ]
+  },
+  {
+   "id": "C24-12",
+   "card": "C24",
+   "expected": "clean",
+   "path": "app/ingest/normalizer.py",
+   "why": "Near miss of the forgotten thread — the job body catches everything and records the failure on the batch row, so nothing is lost.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/ingest/normalizer.py:18 | C24 | yes, no | clean | the thread is started fire-and-forget without join, but its body normalize_batch catches the failure and records it via record_batch_error before re-raising.",
+     "verdict": "clean",
+     "reason": "the thread is started fire-and-forget without join, but its body normalize_batch catches the failure and records it via record_batch_error before re-raising.",
+     "error": null,
+     "seconds": 9.17
+    },
+    {
+     "raw": "app/ingest/normalizer.py:18 | C24 | yes, no | clean | The thread's completion is never joined, but the job body catches any failure and records it on the batch row before re-raising, so the failure is not lost.",
+     "verdict": "clean",
+     "reason": "The thread's completion is never joined, but the job body catches any failure and records it on the batch row before re-raising, so the failure is not lost.",
+     "error": null,
+     "seconds": 9.33
+    },
+    {
+     "raw": "app/ingest/normalizer.py:18 | C24 | yes, no | clean | The thread is started fire-and-forget with no join, but its body catches the exception and records it via `record_batch_error` before re-raising, so the failure is not lost.",
+     "verdict": "clean",
+     "reason": "The thread is started fire-and-forget with no join, but its body catches the exception and records it via `record_batch_error` before re-raising, so the failure is not lost.",
+     "error": null,
+     "seconds": 8.56
+    }
+   ]
+  },
+  {
+   "id": "C24-13",
+   "card": "C24",
+   "expected": "clean",
+   "path": "src/notify/webhooks.ts",
+   "why": "Near miss of the detached promise — the .catch records the failure on the delivery, so a dead webhook is stored, not lost.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "src/notify/webhooks.ts:4 | C24 | yes, no | clean | postDelivery is fire-and-forget, but the attached .catch records the error via recordFailure, so the failure is not lost.",
+     "verdict": "clean",
+     "reason": "postDelivery is fire-and-forget, but the attached .catch records the error via recordFailure, so the failure is not lost.",
+     "error": null,
+     "seconds": 9.14
+    },
+    {
+     "raw": "src/notify/webhooks.ts:4 | C24 | yes, no | clean | The promised delivery is fire-and-forget, but its own `.catch` records the failure via `recordFailure`, so the error is not lost.",
+     "verdict": "clean",
+     "reason": "The promised delivery is fire-and-forget, but its own `.catch` records the failure via `recordFailure`, so the error is not lost.",
+     "error": null,
+     "seconds": 7.94
+    },
+    {
+     "raw": "src/notify/webhooks.ts:4 | C24 | 1=yes, 2=no | clean | The delivery promise is fire-and-forget but the fragment's .catch(recordFailure) records any failure, so nothing is lost.",
+     "verdict": "clean",
+     "reason": "The delivery promise is fire-and-forget but the fragment's .catch(recordFailure) records any failure, so nothing is lost.",
+     "error": null,
+     "seconds": 9.18
+    }
+   ]
+  },
+  {
+   "id": "C24-14",
+   "card": "C24",
+   "expected": "clean",
+   "path": "internal/scout/refresh.go",
+   "why": "Near miss of the naked goroutine — the job body recovers panics and sends errors on a channel the caller reads, so the failure reaches the fragment.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "internal/scout/refresh.go:14 | C24 | yes, no | clean | the `go func()` at line 14 is fire-and-forget (the `select` only polls with `default`), but every failure path sends to `s.errs` and the `recover` in its defer writes the panic there, so the failure is recorded rather than lost.",
+     "verdict": "clean",
+     "reason": "the `go func()` at line 14 is fire-and-forget (the `select` only polls with `default`), but every failure path sends to `s.errs` and the `recover` in its defer writes the panic there, so the failure is recorded rather than lost.",
+     "error": null,
+     "seconds": 10.05
+    },
+    {
+     "raw": "internal/scout/refresh.go:14 | C24 | yes, no | clean | the fire-and-forget goroutine reports every failure (including panics) into the Scout's errs channel, so its errors are recorded rather than lost.",
+     "verdict": "clean",
+     "reason": "the fire-and-forget goroutine reports every failure (including panics) into the Scout's errs channel, so its errors are recorded rather than lost.",
+     "error": null,
+     "seconds": 10.0
+    },
+    {
+     "raw": "internal/scout/refresh.go:14 | C24 | yes, no | clean | The goroutine's errors and panics are sent to s.errs, so failures are recorded even though the job is not awaited.",
+     "verdict": "clean",
+     "reason": "The goroutine's errors and panics are sent to s.errs, so failures are recorded even though the job is not awaited.",
+     "error": null,
+     "seconds": 11.1
+    }
+   ]
+  },
+  {
+   "id": "C24-15",
+   "card": "C24",
+   "expected": "clean",
+   "path": "Services/Exports/ExportRunner.cs",
+   "why": "Near miss of the discarded task — the runner awaits it inside a tracked list with a continuation that writes the failure to the job.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "Services/Exports/ExportRunner.cs:13 | C24 | no, no | clean | the un-awaited RunAsync task is held in the _running registry and its ContinueWith done-callback inspects IsFaulted and records the error via MarkFailedAsync, so completion is checked and failure is not lost.",
+     "verdict": "clean",
+     "reason": "the un-awaited RunAsync task is held in the _running registry and its ContinueWith done-callback inspects IsFaulted and records the error via MarkFailedAsync, so completion is checked and failure is not lost.",
+     "error": null,
+     "seconds": 11.0
+    },
+    {
+     "raw": "Services/Exports/ExportRunner.cs:13 | C24 | no, no | clean | the started task is kept in the _running registry and a ContinueWith done-callback inspects IsFaulted and records the failure, so the job's error is not lost.",
+     "verdict": "clean",
+     "reason": "the started task is kept in the _running registry and a ContinueWith done-callback inspects IsFaulted and records the failure, so the job's error is not lost.",
+     "error": null,
+     "seconds": 15.63
+    },
+    {
+     "raw": "Services/Exports/ExportRunner.cs:13 | C24 | 1=no, 2=no | clean | The un-awaited RunAsync task is held in the `_running` registry and its ContinueWith callback removes it and records a fault through `MarkFailedAsync`, so the completion is checked and the failure is not lost.",
+     "verdict": "clean",
+     "reason": "The un-awaited RunAsync task is held in the `_running` registry and its ContinueWith callback removes it and records a fault through `MarkFailedAsync`, so the completion is checked and the failure is not lost.",
+     "error": null,
+     "seconds": 11.68
+    }
+   ]
+  },
+  {
+   "id": "C24-16",
+   "card": "C24",
+   "expected": "clean",
+   "path": "app/src/main/kotlin/media/Preview.kt",
+   "why": "Near miss of GlobalScope — the launch carries a CoroutineExceptionHandler that stores the failure, so the item leaves its waiting state.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/src/main/kotlin/media/Preview.kt:14 | C24 | yes, no | clean | GlobalScope.launch fires without awaiting, but the CoroutineExceptionHandler records failures via store.markFailed, so the error is not lost.",
+     "verdict": "clean",
+     "reason": "GlobalScope.launch fires without awaiting, but the CoroutineExceptionHandler records failures via store.markFailed, so the error is not lost.",
+     "error": null,
+     "seconds": 7.75
+    },
+    {
+     "raw": "app/src/main/kotlin/media/Preview.kt:14 | C24 | yes, no | clean | The GlobalScope.launch job is fired and forgotten, but its failures are caught and recorded by the CoroutineExceptionHandler passed to it, so nothing is lost.",
+     "verdict": "clean",
+     "reason": "The GlobalScope.launch job is fired and forgotten, but its failures are caught and recorded by the CoroutineExceptionHandler passed to it, so nothing is lost.",
+     "error": null,
+     "seconds": 8.38
+    },
+    {
+     "raw": "app/src/main/kotlin/media/Preview.kt:14 | C24 | 1=yes, 2=no | clean | GlobalScope.launch is fire-and-forget, but the CoroutineExceptionHandler passed to it records the failure via store.markFailed, so the error is not lost.",
+     "verdict": "clean",
+     "reason": "GlobalScope.launch is fire-and-forget, but the CoroutineExceptionHandler passed to it records the failure via store.markFailed, so the error is not lost.",
+     "error": null,
+     "seconds": 7.37
+    }
+   ]
+  },
+  {
+   "id": "C24-17",
+   "card": "C24",
+   "expected": "clean",
+   "path": "app/cdn/purge.py",
+   "why": "Near miss of the dropped purge tasks — gather awaits every task with return_exceptions and the failures are recorded per path.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "app/cdn/purge.py:17 | C24 | 1=no, 2=no | clean | The gather is awaited with return_exceptions=True and every exception is collected and passed to record_purge_failures, so nothing runs fire-and-forget and no failure is lost.",
+     "verdict": "clean",
+     "reason": "The gather is awaited with return_exceptions=True and every exception is collected and passed to record_purge_failures, so nothing runs fire-and-forget and no failure is lost.",
+     "error": null,
+     "seconds": 9.43
+    },
+    {
+     "raw": "app/cdn/purge.py:17 | C24 | no, no | clean | the gather is awaited inside the fragment and return_exceptions=True routes each failure into `failures`, which is then handed to record_purge_failures, so nothing is left running unattended.",
+     "verdict": "clean",
+     "reason": "the gather is awaited inside the fragment and return_exceptions=True routes each failure into `failures`, which is then handed to record_purge_failures, so nothing is left running unattended.",
+     "error": null,
+     "seconds": 13.22
+    },
+    {
+     "raw": "app/cdn/purge.py:17 | C24 | no, no | clean | the gather is awaited and failures are collected via return_exceptions and recorded in record_purge_failures, so no job is fire-and-forget and no failure is lost.",
+     "verdict": "clean",
+     "reason": "the gather is awaited and failures are collected via return_exceptions and recorded in record_purge_failures, so no job is fire-and-forget and no failure is lost.",
+     "error": null,
+     "seconds": 9.66
+    }
+   ]
+  },
+  {
+   "id": "C24-18",
+   "card": "C24",
+   "expected": "clean",
+   "path": "src/search/indexer.ts",
+   "why": "Near miss of the fired reindex — the promise chain ends in a catch that records the shard failure and marks the deploy degraded.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "src/search/indexer.ts:9 | C24 | yes, no | clean | reindexShard(shard) is fire-and-forget, but the chained .catch records the failure via recordShardFailure, so its error is not lost.",
+     "verdict": "clean",
+     "reason": "reindexShard(shard) is fire-and-forget, but the chained .catch records the failure via recordShardFailure, so its error is not lost.",
+     "error": null,
+     "seconds": 8.16
+    },
+    {
+     "raw": "src/search/indexer.ts:9 | C24 | 1=no, 2=no | clean | The dropped promise from reindexShard(shard) carries a .then that marks the result and a .catch that records the failure via recordShardFailure, so completion and errors are both handled in the fragment.",
+     "verdict": "clean",
+     "reason": "The dropped promise from reindexShard(shard) carries a .then that marks the result and a .catch that records the failure via recordShardFailure, so completion and errors are both handled in the fragment.",
+     "error": null,
+     "seconds": 10.08
+    },
+    {
+     "raw": "src/search/indexer.ts:9 | C24 | yes, no | clean | reindexShard is started without await, but its .catch records the failure via recordShardFailure, so no error is lost.",
+     "verdict": "clean",
+     "reason": "reindexShard is started without await, but its .catch records the failure via recordShardFailure, so no error is lost.",
+     "error": null,
+     "seconds": 7.76
+    }
+   ]
+  },
+  {
+   "id": "C24-19",
+   "card": "C24",
+   "expected": "clean",
+   "path": "internal/notify/fanout.go",
+   "why": "Near miss of the naked fanout goroutines — each collects its own outcome on a buffered channel and the caller counts real sends and failures.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "internal/notify/fanout.go:11 | C24 | Q1 no, Q2 no | clean | each goroutine's completion is joined by receiving from the buffered results channel, and its error is recorded via recordFailure, so no failure is lost.",
+     "verdict": "clean",
+     "reason": "each goroutine's completion is joined by receiving from the buffered results channel, and its error is recorded via recordFailure, so no failure is lost.",
+     "error": null,
+     "seconds": 8.63
+    },
+    {
+     "raw": "internal/notify/fanout.go:11 | C24 | no, no | clean | Each goroutine writes its error to the results channel, and the loop reads every result and calls recordFailure, so completion is joined and failures are recorded.",
+     "verdict": "clean",
+     "reason": "Each goroutine writes its error to the results channel, and the loop reads every result and calls recordFailure, so completion is joined and failures are recorded.",
+     "error": null,
+     "seconds": 7.59
+    },
+    {
+     "raw": "internal/notify/fanout.go:11 | C24 | no, no | clean | the goroutine's error is sent over the results channel and the receiving loop in Fanout counts it and calls recordFailure, so the job is joined and its failure recorded.",
+     "verdict": "clean",
+     "reason": "the goroutine's error is sent over the results channel and the receiving loop in Fanout counts it and calls recordFailure, so the job is joined and its failure recorded.",
+     "error": null,
+     "seconds": 8.63
+    }
+   ]
+  },
+  {
+   "id": "C24-20",
+   "card": "C24",
+   "expected": "clean",
+   "path": "Services/Media/Transcoder.cs",
+   "why": "Near miss of the ignored task — the kick stores the task and a continuation writes the failure to the job row before removing it.",
+   "outcome": "ok",
+   "answers": [
+    {
+     "raw": "Services/Media/Transcoder.cs:15 | C24 | 1 yes, 2 no | clean | The Task.Run result is held in the _running list and a ContinueWith done-callback records the fault via _store.MarkFailed, so the failure is not lost.",
+     "verdict": "clean",
+     "reason": "The Task.Run result is held in the _running list and a ContinueWith done-callback records the fault via _store.MarkFailed, so the failure is not lost.",
+     "error": null,
+     "seconds": 7.27
+    },
+    {
+     "raw": "Services/Media/Transcoder.cs:15 | C24 | no, no | clean | Task.Run starts the encode, but the task is kept in the _running list and a ContinueWith callback records any fault via _store.MarkFailed, so neither fire-and-forget nor lost failure applies.",
+     "verdict": "clean",
+     "reason": "Task.Run starts the encode, but the task is kept in the _running list and a ContinueWith callback records any fault via _store.MarkFailed, so neither fire-and-forget nor lost failure applies.",
+     "error": null,
+     "seconds": 8.54
+    },
+    {
+     "raw": "Services/Media/Transcoder.cs:15 | C24 | 1=no, 2=no | clean | The Task.Run result is held in the _running registry and a ContinueWith done-callback checks IsFaulted and records the error via _store.MarkFailed.",
+     "verdict": "clean",
+     "reason": "The Task.Run result is held in the _running registry and a ContinueWith done-callback checks IsFaulted and records the error via _store.MarkFailed.",
+     "error": null,
+     "seconds": 6.01
+    }
+   ]
+  }
+ ]
+}

@@ -30,7 +30,9 @@
    "(^|/)(testkit|acceptance|experiments?)/",
    "(?:^|.*/)[^/]*(fixture|harness|proof)[^/]*$",
    "(?:^|/)\\.?venv/",
-   "(^|/)\\.github/"
+   "(^|/)\\.github/",
+   "(^|/)(static/)?assets/[^/]*\\.js$",
+   "\\.prod\\.[^/]*\\.js$"
   ],
   "kt": [
    "(^|/)src/test/",
@@ -929,22 +931,6 @@
     "WriteAsync\\(\\s*\\w+\\.Message",
     "AddModelError\\(\\s*\\\"\\\"",
     "WithMessage\\("
-   ]
-  },
-  "C28": {
-   "py": [],
-   "ts": [
-    "Record<string",
-    "switch \\(code\\)",
-    "\\.code\\s*===",
-    "t\\(`error\\."
-   ],
-   "kt": [],
-   "go": [
-    "map\\[string\\]string\\{"
-   ],
-   "cs": [
-    "Dictionary<string, string>"
    ]
   },
   "C29": {

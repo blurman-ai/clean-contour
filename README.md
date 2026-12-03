@@ -11,8 +11,8 @@ Measured results on agent-written open-source projects: [FIELD-RESULTS.md](FIELD
 | Path | What it is | Who reads it |
 |---|---|---|
 | `RULES.md` | 17 principles, signs of a dirty contour, how to move an entity into the clean contour | an agent that writes or changes an entity with a lifecycle |
-| `skills/clean-contour-check/SKILL.md` | 28 cards (C1–C29; C19 retired): search pattern, closed questions, verdict rule, exclusions, dirty and clean example | an agent that checks code |
-| `exam/` | runner and corpus of 650 labelled fragments | whoever edits a card or picks a model for checking |
+| `skills/clean-contour-check/SKILL.md` | 27 cards (C1–C29; C19 and C28 retired): search pattern, closed questions, verdict rule, exclusions, dirty and clean example | an agent that checks code |
+| `exam/` | runner and corpus of 630 labelled fragments | whoever edits a card or picks a model for checking |
 
 ## Install as a Claude Code plugin
 
@@ -103,16 +103,18 @@ C29 was added on 03.12.2026 after an audit in which a slice's contour instrument
 
 C19 (logic imports the transport layer) was retired on 03.12.2026. A blind run over 150 random production files in 15 repositories (DeepSeek flash, every flag re-read by DeepSeek pro) confirmed 2 places, one of them arguable; the 24.11 field run confirmed 2 of 4. The import shapes it looks for are rare in practice, and where a rule does reach the transport, C18 already catches the call. The number stays free so old reports keep their meaning.
 
+C28 (the client declares the refusal codes itself) was retired the same day. Over the same 150 random files it confirmed nothing (2 flags, both rejected), and over 57 files its own signs picked across the same repositories it confirmed one file. C15 still catches a refusal that reaches the user without its code. The same run tightened C24: a dropped UI promise with no state behind it (`void navigate(…)`, clipboard writes) and bundled build output no longer count — they were half of its prefiltered flags (see `field/2026-12-03/blind-c22-c28.md`).
+
 | Cards | Who runs them |
 |---|---|
-| C2, C3, C5, C6, C7, C9, C11, C12, C13, C15, C16, C17, C18, C20, C21, C22, C23, C24, C25, C26, C27, C28 | a cheap model is enough |
+| C2, C3, C5, C6, C7, C9, C11, C12, C13, C15, C16, C17, C18, C20, C21, C22, C23, C24, C25, C26, C27 | a cheap model is enough |
 | C1, C4, C8, C10, C14, C29 | a strong model or a human |
 
 C10 passes the exam but goes to a strong model: on a real backend 2 of 15 places it flagged were dirty. A dirty verdict from a cheap model on real code is a candidate for reading, not a finding: on that product 7 of the 60 places DeepSeek flagged held up when read, on the C# projects below about half.
 
 For another model, run the exam first: [exam/README.md](exam/README.md).
 
-The corpus is mostly Python and TypeScript; C18–C21 and C26–C28 also carry TypeScript, Kotlin, Go and C# fragments, and C17 has C# view models and Django templates. A fuller corpus for another language goes into its own directory and runs with `bin/exam --corpus exam/corpus-<lang>`.
+The corpus is mostly Python and TypeScript; C18, C20, C21, C26 and C27 also carry TypeScript, Kotlin, Go and C# fragments, and C17 has C# view models and Django templates. A fuller corpus for another language goes into its own directory and runs with `bin/exam --corpus exam/corpus-<lang>`.
 
 ## C#
 

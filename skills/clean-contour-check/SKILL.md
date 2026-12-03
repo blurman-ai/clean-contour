@@ -846,48 +846,6 @@ except ManifestTooLarge as exc:
     raise HTTPException(422, detail={"code": ManifestFailure.ROWS_LIMIT_EXCEEDED.value}) from exc
 ```
 
-## C28. The client declares the refusal codes itself
-
-**Search:** in the frontend, "code → text" tables declared as
-`Record<string, …>` or a list of code strings; `` t(`error.${code}`) `` over a
-hand-written message catalogue; `switch (code)` over string literals;
-`.code === "…"` comparisons deciding the UI, where the code's type is `string`.
-**Go:** a `map[string]string` of code texts copied from the contract. **C#:**
-a `Dictionary<string, string>` of codes to texts. **Python/Kotlin:** a CLI or
-client module keeping the server's codes as its own string constants.
-
-**Questions:**
-1. Does the branch show the user text chosen by a refusal code, or map refusal
-   codes to texts?
-2. Are the codes declared in the client code, as keys of a `Record`, members
-   of a string list, cases of a `switch`, or keys of a map — rather than taken
-   as a type from the generated contract (`components["schemas"][…]`, a
-   generated enum, a shared contracts package)? The server's list is the
-   declaration; a client copy diverges silently.
-
-**Dirty if:** 1 = yes and 2 = yes.
-
-**Does not count:** a type imported or generated from the contract; a table
-checked against the contract type (`satisfies Record<ContractCode, string>`, a
-`when` exhaustive over the generated enum); a test; translating one code the
-fragment received as a typed member.
-
-**Dirty:**
-```ts
-const REFUSAL_TEXT: Record<string, string> = {   // a copy of the contract list
-  depot_not_found: "refusal.depotNotFound",
-  route_closed: "refusal.routeClosed",
-}
-```
-**Clean:**
-```ts
-type RefusalCode = components["schemas"]["RefusalCode"];
-const REFUSAL_TEXT = {
-  depot_not_found: "refusal.depotNotFound",
-  route_closed: "refusal.routeClosed",
-} as const satisfies Record<RefusalCode, string>;   // a missing code is a build error
-```
-
 ## C16. The writer lets a forbidden transition pass silently
 
 **Search:** the write functions of a state field (`set_*_status`,
@@ -1302,7 +1260,11 @@ without `.catch(`. **Go:** `go func(`, `go ` statement. **C#:** `Task.Run(`,
 `try`/`recover` that logs or counts, an error written to a channel or a
 declared failure field); the fragment stores the task in a set/registry with a
 done-callback; the fragment joins or awaits it later; a daemon thread whose
-work is declared best-effort and whose body handles errors; tests.
+work is declared best-effort and whose body handles errors; a dropped UI
+promise whose failure leaves no state behind — `void navigate(…)`,
+`void router.invalidate()`, `navigator.clipboard.writeText(…)`, a query
+refetch — because the screen still shows what the server said; bundled build
+output; tests.
 
 **Dirty:**
 ```python

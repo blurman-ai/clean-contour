@@ -102,7 +102,7 @@ def selftest() -> int:
                     failures.append(f"{card_name}/{lang}: bad regex {item!r}: {e}")
 
     # Every card C1..C29 appears, except the retired ones.
-    retired = {"C19"}
+    retired = {"C19", "C28"}
     for i in range(1, 30):
         name = f"C{i}"
         if name not in retired and name not in signs["cards"]:
